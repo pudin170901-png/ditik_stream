@@ -7,11 +7,11 @@ export const OVERLAY_BASE = `${VPS_DOMAIN}/overlay`;
 
 // Konfigurasi GitHub Releases untuk sinkronisasi Cek Update
 export const GITHUB_REPO = "pudin170901-png/ditik_stream";
-export const APP_VERSION = "1.0.4";
+export const APP_VERSION = "1.0.5";
 export const CREATOR_INFO = {
   brand: "DiTik Studio",
   website: "https://ditik.saz.web.id",
-  address: "Jl. Digital Kreatif No. 88, Bandung, Jawa Barat, Indonesia",
+  address: "Jln. Raya Lelea No. 17, Lelea, Indramayu, Kode Pos 45261, Jawa Barat, Indonesia",
   email: "support@saz.web.id",
 };
 
