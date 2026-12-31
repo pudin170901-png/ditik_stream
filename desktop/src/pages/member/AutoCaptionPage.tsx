@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Mic, MicOff, Copy, Play, Check, Sparkles, Volume2, Save, ExternalLink } from "lucide-react";
+import { Mic, MicOff, Copy, Play, Check, Sparkles, Save } from "lucide-react";
 import { api, buildOverlayUrl } from "../../services/api";
 import type { AuthUser } from "../../types";
 import { AUTO_CAPTION_TEMPLATES } from "../../utils/overlayRegistry";
@@ -15,19 +15,13 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
     templateId,
     setTemplateId,
     language,
-    setLanguage,
-    devices,
-    selectedDeviceId,
-    setSelectedDeviceId,
     listening,
     companionActive,
-    webviewBlocked,
-    audioLevel,
+    micBrowserOpen,
     liveCaption,
     isFinal,
-    startListening,
-    stopListening,
     openBrowserMicCapture,
+    closeBrowserMicCapture,
     sendTestCaption,
   } = useAutoCaption();
 
@@ -67,91 +61,23 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Kiri */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="p-4 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-3.5">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Sumber Audio (Mic / Podcast / Stereo Mix / Loopback)
-              </label>
-              <select
-                value={selectedDeviceId}
-                disabled={listening}
-                onChange={(e) => setSelectedDeviceId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400 disabled:opacity-60"
-              >
-                {devices.length === 0 && <option value="">Default Microphone</option>}
-                {devices.map((d, idx) => (
-                  <option key={d.deviceId || idx} value={d.deviceId}>
-                    {d.label || `Audio Input ${idx + 1}`}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Bahasa Pengenalan Suara
-              </label>
-              <select
-                value={language}
-                disabled={listening}
-                onChange={(e) => setLanguage(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400 disabled:opacity-60"
-              >
-                <option value="id-ID">Bahasa Indonesia (id-ID)</option>
-                <option value="en-US">English (en-US)</option>
-                <option value="ms-MY">Bahasa Melayu (ms-MY)</option>
-              </select>
-            </div>
-
-            {/* Tombol Utama: Mic Capture via Chrome/Edge (100% stabil di Windows & aman pindah nav) */}
-            <button
-              onClick={openBrowserMicCapture}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:opacity-95 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20 transition"
-            >
-              <ExternalLink className="w-4 h-4" />
-              <span>Buka Mic Capture (Chrome/Edge — Direkomendasikan)</span>
-            </button>
-
-            {webviewBlocked && (
-              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed">
-                WebView2 Windows tidak menyediakan Speech API bawaan. Klik tombol hijau{" "}
-                <b>Buka Mic Capture (Chrome/Edge)</b> di atas — teks otomatis masuk ke OBS &amp; Preview ini dan tetap aktif saat Anda pindah menu!
-              </div>
-            )}
-
-            {/* Audio Level Meter */}
-            <div>
-              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400 mb-1.5">
-                <span className="inline-flex items-center gap-1.5">
-                  <Volume2 className="w-3.5 h-3.5 text-cyan-400" />
-                  Level Input Suara (Mode Lokal)
-                </span>
-                <span className="text-cyan-300">{audioLevel}%</span>
-              </div>
-              <div className="h-2.5 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-rose-400 transition-all duration-75"
-                  style={{ width: `${audioLevel}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-1">
-              {listening ? (
+          <div className="p-4 rounded-2xl bg-[#0c1220] border border-slate-800">
+            <div className="flex gap-2">
+              {micBrowserOpen || companionActive ? (
                 <button
-                  onClick={stopListening}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold"
+                  onClick={closeBrowserMicCapture}
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold shadow-lg shadow-rose-500/20 transition"
                 >
                   <MicOff className="w-4 h-4" />
                   <span>Hentikan</span>
                 </button>
               ) : (
                 <button
-                  onClick={startListening}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold"
+                  onClick={openBrowserMicCapture}
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:opacity-95 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20 transition"
                 >
                   <Mic className="w-4 h-4" />
-                  <span>Mic Lokal</span>
+                  <span>Buka Mic</span>
                 </button>
               )}
               <button
@@ -172,32 +98,42 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-2.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Template Caption
+          <div className="p-4 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Template Caption
+              </div>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400">
+                {AUTO_CAPTION_TEMPLATES.length} Template
+              </span>
             </div>
-            {AUTO_CAPTION_TEMPLATES.map((tpl) => {
-              const active = templateId === tpl.id;
-              return (
-                <button
-                  key={tpl.id}
-                  onClick={() => setTemplateId(tpl.id)}
-                  className={`w-full text-left p-3 rounded-xl border transition ${
-                    active
-                      ? "bg-cyan-500/15 border-cyan-400/60"
-                      : "bg-slate-950/70 border-slate-800 hover:border-slate-700"
-                  }`}
-                >
-                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-                    {tpl.name}
-                  </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">{tpl.description}</div>
-                </button>
-              );
-            })}
 
-            <div className="flex gap-2 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[260px] overflow-y-auto pr-1">
+              {AUTO_CAPTION_TEMPLATES.map((tpl) => {
+                const active = templateId === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    onClick={() => setTemplateId(tpl.id)}
+                    className={`w-full text-left p-2.5 rounded-xl border transition ${
+                      active
+                        ? "bg-cyan-500/15 border-cyan-400/60"
+                        : "bg-slate-950/70 border-slate-800 hover:border-slate-700"
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-white flex items-center gap-1.5 truncate">
+                      <Sparkles className="w-3 h-3 text-cyan-400 shrink-0" />
+                      <span className="truncate">{tpl.name}</span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-0.5 line-clamp-2 leading-snug">
+                      {tpl.description}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex gap-2 pt-2 border-t border-slate-800/80">
               <input
                 type="text"
                 readOnly
@@ -206,7 +142,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
               />
               <button
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold shrink-0"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? "Disalin" : "Salin Link"}</span>
@@ -217,7 +153,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
 
         {/* Kanan: Preview */}
         <div className="lg:col-span-7">
-          <div className="min-h-[360px] rounded-2xl border border-slate-800 bg-[radial-gradient(circle_at_top_right,#1e293b_0%,#070b14_70%)] flex flex-col overflow-hidden">
+          <div className="min-h-[410px] rounded-2xl border border-slate-800 bg-[radial-gradient(circle_at_top_right,#1e293b_0%,#070b14_70%)] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-950/60">
               <span className="text-xs font-semibold text-slate-300 flex items-center gap-2">
                 <span

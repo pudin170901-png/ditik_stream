@@ -93,7 +93,7 @@ export const OverlayHubPage: React.FC<OverlayHubPageProps> = ({ user, onToast })
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-white tracking-tight">Overlay Studio</h1>
@@ -103,72 +103,79 @@ export const OverlayHubPage: React.FC<OverlayHubPageProps> = ({ user, onToast })
         </div>
       </div>
 
-      {/* Layout 2 Kolom: Kiri Kontrol & Template, Kanan Live Preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* KIRI (5 kolom) */}
-        <div className="lg:col-span-5 space-y-5">
-          {/* Pilih Overlay */}
-          <div className="p-4 rounded-2xl bg-[#0c1220] border border-slate-800">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-              1. Pilih Overlay
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
-              {CORE_OVERLAYS.map((item) => {
-                const active = item.key === selectedType;
-                return (
-                  <button
-                    key={item.key}
-                    onClick={() => {
-                      setSelectedType(item.key);
-                      setTriggerKey((k) => k + 1);
-                    }}
-                    className={`text-left px-3 py-2.5 rounded-xl border text-xs font-bold transition ${
-                      active
-                        ? "bg-cyan-500/15 border-cyan-400/60 text-cyan-200 shadow-sm"
-                        : "bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
+      {/* 1. Pilih Overlay — Baris Ringkas Horizontal di Atas */}
+      <div className="p-3 rounded-2xl bg-[#0c1220] border border-slate-800">
+        <div className="flex items-center justify-between mb-2">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            1. Pilih Overlay
           </div>
+          <span className="text-[10px] font-semibold text-slate-500">
+            {CORE_OVERLAYS.length} Jenis Overlay
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5">
+          {CORE_OVERLAYS.map((item) => {
+            const active = item.key === selectedType;
+            return (
+              <button
+                key={item.key}
+                onClick={() => {
+                  setSelectedType(item.key);
+                  setTriggerKey((k) => k + 1);
+                }}
+                className={`text-center px-2.5 py-2 rounded-xl border text-xs font-bold truncate transition ${
+                  active
+                    ? "bg-cyan-500/15 border-cyan-400/60 text-cyan-200 shadow-sm"
+                    : "bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
+      {/* Layout 2 Kolom: Kiri Template & Aksi, Kanan Live Preview */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* KIRI (5 kolom) */}
+        <div className="lg:col-span-5 space-y-3.5">
           {/* Pilih Template */}
-          <div className="p-4 rounded-2xl bg-[#0c1220] border border-slate-800">
-            <div className="flex items-center justify-between mb-3">
+          <div className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800">
+            <div className="flex items-center justify-between mb-2.5">
               <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 2. Pilih Template {currentOverlay.label}
               </div>
-              <span className="text-[11px] text-cyan-300 font-semibold">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-cyan-300 font-semibold">
                 {currentOverlay.templates.length} Template
               </span>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[215px] overflow-y-auto pr-1">
               {currentOverlay.templates.map((tpl) => {
                 const active = currentTemplate === tpl.id;
                 return (
                   <button
                     key={tpl.id}
                     onClick={() => handleSelectTemplate(tpl.id)}
-                    className={`w-full text-left p-3.5 rounded-xl border transition ${
+                    className={`w-full text-left p-2.5 rounded-xl border transition ${
                       active
                         ? "bg-gradient-to-r from-cyan-500/15 to-indigo-500/15 border-cyan-400/60"
                         : "bg-slate-950/70 border-slate-800 hover:border-slate-700"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-white flex items-center gap-2">
-                        <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-                        {tpl.name}
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="text-xs font-bold text-white flex items-center gap-1.5 truncate">
+                        <Sparkles className="w-3 h-3 text-cyan-400 shrink-0" />
+                        <span className="truncate">{tpl.name}</span>
                       </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
                         {tpl.badge}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 mt-1">{tpl.description}</p>
+                    <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-snug">
+                      {tpl.description}
+                    </p>
                   </button>
                 );
               })}
@@ -177,7 +184,7 @@ export const OverlayHubPage: React.FC<OverlayHubPageProps> = ({ user, onToast })
 
           {/* Khusus Chat: Pengaturan Notifikasi Suara */}
           {selectedType === "chat" && (
-            <div className="p-4 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-3">
+            <div className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                   <Volume2 className="w-3.5 h-3.5 text-cyan-400" />
@@ -205,7 +212,7 @@ export const OverlayHubPage: React.FC<OverlayHubPageProps> = ({ user, onToast })
                 </label>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 {[
                   { id: "pop_chime" as ChatSoundType, label: "Pop & Chime", desc: "Pop lembut + chime jernih" },
                   { id: "bubble_pop" as ChatSoundType, label: "Bubble Pop", desc: "Gelembung pop empuk" },
@@ -225,7 +232,7 @@ export const OverlayHubPage: React.FC<OverlayHubPageProps> = ({ user, onToast })
                         );
                         if (chatSoundEnabled) playChatSound(opt.id);
                       }}
-                      className={`text-left p-3 rounded-xl border transition disabled:opacity-45 disabled:cursor-not-allowed ${
+                      className={`text-left p-2.5 rounded-xl border transition disabled:opacity-45 disabled:cursor-not-allowed ${
                         selected && chatSoundEnabled
                           ? "bg-cyan-500/15 border-cyan-400/60 text-cyan-100"
                           : "bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700"
@@ -245,7 +252,7 @@ export const OverlayHubPage: React.FC<OverlayHubPageProps> = ({ user, onToast })
                           )}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">{opt.desc}</div>
+                      <div className="text-[11px] text-slate-400 mt-0.5 truncate">{opt.desc}</div>
                     </button>
                   );
                 })}
@@ -254,8 +261,8 @@ export const OverlayHubPage: React.FC<OverlayHubPageProps> = ({ user, onToast })
           )}
 
           {/* Aksi: Tes, Simpan, Salin Link */}
-          <div className="p-4 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-3">
-            <div className="flex gap-2.5">
+          <div className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-2.5">
+            <div className="flex gap-2">
               <button
                 onClick={handleTest}
                 className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-cyan-500/20 transition"
@@ -286,7 +293,7 @@ export const OverlayHubPage: React.FC<OverlayHubPageProps> = ({ user, onToast })
                 />
                 <button
                   onClick={handleCopyUrl}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-bold transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-bold shrink-0 transition"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copied ? "Disalin" : "Salin Link"}</span>
@@ -297,7 +304,7 @@ export const OverlayHubPage: React.FC<OverlayHubPageProps> = ({ user, onToast })
         </div>
 
         {/* KANAN (7 kolom): Live Preview */}
-        <div className="lg:col-span-7 h-full">
+        <div className="lg:col-span-7 lg:sticky lg:top-0">
           <OverlayPreviewCanvas
             overlayType={selectedType}
             templateId={currentTemplate}

@@ -28,6 +28,7 @@ interface AutoCaptionContextValue {
   setSelectedDeviceId: (id: string) => void;
   listening: boolean;
   companionActive: boolean;
+  micBrowserOpen: boolean;
   webviewBlocked: boolean;
   audioLevel: number;
   liveCaption: string;
@@ -35,6 +36,7 @@ interface AutoCaptionContextValue {
   startListening: () => Promise<void>;
   stopListening: () => void;
   openBrowserMicCapture: () => Promise<void>;
+  closeBrowserMicCapture: () => void;
   sendTestCaption: () => Promise<void>;
 }
 
@@ -51,11 +53,13 @@ export const AutoCaptionProvider: React.FC<{
   const [selectedDeviceId, setSelectedDeviceId] = useState("");
   const [listening, setListening] = useState(false);
   const [companionActive, setCompanionActive] = useState(false);
+  const [micBrowserOpen, setMicBrowserOpen] = useState(false);
   const [webviewBlocked, setWebviewBlocked] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
   const [liveCaption, setLiveCaption] = useState("");
   const [isFinal, setIsFinal] = useState(true);
 
+  const wsRef = useRef<WebSocket | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const shouldRestartRef = useRef(false);
   const streamRef = useRef<MediaStream | null>(null);
@@ -112,15 +116,18 @@ export const AutoCaptionProvider: React.FC<{
       if (!active || !user.overlay_token) return;
       const wsBase = VPS_DOMAIN.replace(/^https:/, "wss:").replace(/^http:/, "ws:");
       ws = new WebSocket(`${wsBase}/ws?token=${encodeURIComponent(user.overlay_token)}`);
+      wsRef.current = ws;
       ws.onmessage = (evt) => {
         try {
           const msg = JSON.parse(evt.data);
           if (msg.type === "auto_caption" && msg.payload?.text) {
             showPreviewWords(String(msg.payload.text), Boolean(msg.payload.isFinal));
             setCompanionActive(true);
+            setMicBrowserOpen(true);
           } else if (msg.type === "caption_status") {
             const activeFlag = Boolean(msg.payload?.active);
             setCompanionActive(activeFlag);
+            setMicBrowserOpen(activeFlag);
             if (!activeFlag) {
               if (previewClearTimerRef.current) clearTimeout(previewClearTimerRef.current);
               setLiveCaption("");
@@ -131,6 +138,7 @@ export const AutoCaptionProvider: React.FC<{
         }
       };
       ws.onclose = () => {
+        if (wsRef.current === ws) wsRef.current = null;
         if (active) retryTimer = setTimeout(connectWs, 3000);
       };
     };
@@ -140,6 +148,7 @@ export const AutoCaptionProvider: React.FC<{
       active = false;
       if (retryTimer) clearTimeout(retryTimer);
       if (ws) ws.close();
+      wsRef.current = null;
       stopListening();
     };
   }, [user.overlay_token]);
@@ -211,6 +220,7 @@ export const AutoCaptionProvider: React.FC<{
     const url = `${OVERLAY_BASE}/caption-mic.html?token=${encodeURIComponent(
       user.overlay_token
     )}&lang=${encodeURIComponent(language)}`;
+    setMicBrowserOpen(true);
     try {
       await openUrl(url);
       onToast(
@@ -220,6 +230,17 @@ export const AutoCaptionProvider: React.FC<{
     } catch {
       window.open(url, "_blank");
     }
+  };
+
+  const closeBrowserMicCapture = () => {
+    setMicBrowserOpen(false);
+    setCompanionActive(false);
+    if (previewClearTimerRef.current) clearTimeout(previewClearTimerRef.current);
+    setLiveCaption("");
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: "caption_status", active: false }));
+    }
+    onToast("info", "Mic Capture dihentikan.");
   };
 
   const startListening = async () => {
@@ -327,6 +348,7 @@ export const AutoCaptionProvider: React.FC<{
         setSelectedDeviceId,
         listening,
         companionActive,
+        micBrowserOpen,
         webviewBlocked,
         audioLevel,
         liveCaption,
@@ -334,6 +356,7 @@ export const AutoCaptionProvider: React.FC<{
         startListening,
         stopListening,
         openBrowserMicCapture,
+        closeBrowserMicCapture,
         sendTestCaption,
       }}
     >

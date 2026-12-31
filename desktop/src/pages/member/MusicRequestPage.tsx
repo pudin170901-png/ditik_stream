@@ -137,7 +137,7 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-white tracking-tight">Music Request</h1>
@@ -147,14 +147,14 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
         </div>
 
         {/* Checkbox Aktif / Nonaktif */}
-        <label className="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#0c1220] border border-slate-800 cursor-pointer select-none">
+        <label className="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-[#0c1220] border border-slate-800 cursor-pointer select-none">
           <input
             type="checkbox"
             checked={enabled}
             onChange={(e) => handleToggleEnabled(e.target.checked)}
             className="w-4 h-4 rounded accent-cyan-400 cursor-pointer"
           />
-          <span className="text-sm font-bold text-white">
+          <span className="text-xs font-bold text-white">
             {enabled ? "Music Request Aktif" : "Music Request Nonaktif"}
           </span>
           <span
@@ -165,44 +165,54 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
         </label>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Kiri */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="p-4 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-2.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Pilih Template Music Request
+        <div className="lg:col-span-5 space-y-3.5">
+          <div className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Pilih Template Music Request
+              </div>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-cyan-300">
+                {MUSIC_REQUEST_TEMPLATES.length} Template
+              </span>
             </div>
-            {MUSIC_REQUEST_TEMPLATES.map((tpl) => {
-              const active = templateId === tpl.id;
-              return (
-                <button
-                  key={tpl.id}
-                  onClick={() => {
-                    setTemplateId(tpl.id);
-                    persistConfig(enabled, tpl.id, volume);
-                  }}
-                  className={`w-full text-left p-3.5 rounded-xl border transition ${
-                    active
-                      ? "bg-gradient-to-r from-cyan-500/15 to-rose-500/15 border-cyan-400/60"
-                      : "bg-slate-950/70 border-slate-800 hover:border-slate-700"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-white flex items-center gap-2">
-                      <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-                      {tpl.name}
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">
-                      {tpl.badge}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400 mt-1">{tpl.description}</p>
-                </button>
-              );
-            })}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[210px] overflow-y-auto pr-1">
+              {MUSIC_REQUEST_TEMPLATES.map((tpl) => {
+                const active = templateId === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    onClick={() => {
+                      setTemplateId(tpl.id);
+                      persistConfig(enabled, tpl.id, volume);
+                    }}
+                    className={`w-full text-left p-2.5 rounded-xl border transition ${
+                      active
+                        ? "bg-gradient-to-r from-cyan-500/15 to-rose-500/15 border-cyan-400/60"
+                        : "bg-slate-950/70 border-slate-800 hover:border-slate-700"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="text-xs font-bold text-white flex items-center gap-1.5 truncate">
+                        <Sparkles className="w-3 h-3 text-cyan-400 shrink-0" />
+                        <span className="truncate">{tpl.name}</span>
+                      </span>
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
+                        {tpl.badge}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-snug">
+                      {tpl.description}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-4">
+          <div className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-3">
             <div>
               <label className="flex items-center justify-between text-xs font-semibold text-slate-300 mb-1.5">
                 <span className="inline-flex items-center gap-1.5">
@@ -263,7 +273,7 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
               />
               <button
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold shrink-0"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? "Disalin" : "Salin Link"}</span>
@@ -273,7 +283,7 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
         </div>
 
         {/* Kanan: Preview */}
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 lg:sticky lg:top-0">
           <div className="min-h-[360px] rounded-2xl border border-slate-800 bg-[radial-gradient(circle_at_top_right,#1e293b_0%,#070b14_70%)] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-950/60">
               <span className="text-xs font-semibold text-slate-300 flex items-center gap-2">
