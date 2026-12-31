@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DiTik",
+  "version": "1.0.2",
+  "identifier": "id.web.saz.ditik",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "DiTik — Stream Overlay",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 1024,
+        "minHeight": 680,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM4Q0IxNzYxMjFCQzAyOEMKUldTTUFyd2hZUmZMeVA0VzhPSVFqYlpsQ1NCeXdFZXVpTDFXQk10R2lrSDhBN1ZjaVNFcVVPL3MK",
+      "endpoints": [
+        "https://github.com/pudin170901-png/ditik_stream/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

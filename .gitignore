@@ -1,0 +1,28 @@
+# VPS & server files (keep private, do not push to public GitHub repo)
+vps-api/
+vps-worker/
+vps-overlays/
+vps-web/
+deploy/
+update.txt
+README.md
+
+# Dependencies
+node_modules/
+
+# Frontend build output
+desktop/dist/
+
+# Rust / Tauri build artifacts
+desktop/src-tauri/target/
+
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+*.key
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
