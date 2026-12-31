@@ -6,6 +6,7 @@ vps-web/
 deploy/
 update.txt
 README.md
+release-update.bat
 
 # Dependencies
 node_modules/

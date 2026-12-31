@@ -7,7 +7,7 @@ export const OVERLAY_BASE = `${VPS_DOMAIN}/overlay`;
 
 // Konfigurasi GitHub Releases untuk sinkronisasi Cek Update
 export const GITHUB_REPO = "pudin170901-png/ditik_stream";
-export const APP_VERSION = "1.0.2";
+export const APP_VERSION = "1.0.4";
 export const CREATOR_INFO = {
   brand: "DiTik Studio",
   website: "https://ditik.saz.web.id",
