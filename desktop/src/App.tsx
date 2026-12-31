@@ -8,11 +8,13 @@ import { DashboardPage } from "./pages/member/DashboardPage";
 import { OverlayHubPage } from "./pages/member/OverlayHubPage";
 import { RunningTextPage } from "./pages/member/RunningTextPage";
 import { MusicRequestPage } from "./pages/member/MusicRequestPage";
+import { MusicLyricPage } from "./pages/member/MusicLyricPage";
 import { AutoCaptionPage } from "./pages/member/AutoCaptionPage";
 import { InfoPage } from "./pages/member/InfoPage";
 import { ToastContainer, type ToastMessage } from "./components/common/Toast";
 import { AutoUpdateModal } from "./components/common/AutoUpdateModal";
 import { AutoCaptionProvider } from "./context/AutoCaptionContext";
+import { MusicPlayerProvider } from "./context/MusicPlayerContext";
 import { ChatSoundListener } from "./components/common/ChatSoundListener";
 
 export const App: React.FC = () => {
@@ -94,15 +96,20 @@ export const App: React.FC = () => {
             <AdminMembersPage onToast={pushToast} />
           ) : (
             <AutoCaptionProvider user={user} onToast={pushToast}>
-              <ChatSoundListener user={user} />
-              {activeNav === "dashboard" && <DashboardPage user={user} onToast={pushToast} />}
-              {activeNav === "overlay" && <OverlayHubPage user={user} onToast={pushToast} />}
-              {activeNav === "running_text" && <RunningTextPage user={user} onToast={pushToast} />}
-              {activeNav === "music_request" && (
-                <MusicRequestPage user={user} onToast={pushToast} />
-              )}
-              {activeNav === "auto_caption" && <AutoCaptionPage user={user} onToast={pushToast} />}
-              {activeNav === "info" && <InfoPage onToast={pushToast} />}
+              <MusicPlayerProvider user={user}>
+                <ChatSoundListener user={user} />
+                {activeNav === "dashboard" && <DashboardPage user={user} onToast={pushToast} />}
+                {activeNav === "overlay" && <OverlayHubPage user={user} onToast={pushToast} />}
+                {activeNav === "running_text" && <RunningTextPage user={user} onToast={pushToast} />}
+                {activeNav === "music_request" && (
+                  <MusicRequestPage user={user} onToast={pushToast} />
+                )}
+                {activeNav === "music_lyric" && (
+                  <MusicLyricPage user={user} onToast={pushToast} />
+                )}
+                {activeNav === "auto_caption" && <AutoCaptionPage user={user} onToast={pushToast} />}
+                {activeNav === "info" && <InfoPage onToast={pushToast} />}
+              </MusicPlayerProvider>
             </AutoCaptionProvider>
           )}
         </div>

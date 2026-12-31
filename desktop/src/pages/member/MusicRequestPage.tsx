@@ -1,130 +1,144 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Copy, Music, Play, Square, Volume2, Sparkles, Check, Save } from "lucide-react";
+import React, { useState } from "react";
+import {
+  Copy,
+  Music,
+  Play,
+  SkipForward,
+  Square,
+  Volume2,
+  Sparkles,
+  Check,
+  Save,
+  ListMusic,
+  Trash2,
+  Clock,
+  Send,
+} from "lucide-react";
 import { api, buildOverlayUrl } from "../../services/api";
 import type { AuthUser } from "../../types";
 import { MUSIC_REQUEST_TEMPLATES } from "../../utils/overlayRegistry";
+import { DEMO_TRACKS, useMusicPlayer } from "../../context/MusicPlayerContext";
 
 interface MusicRequestPageProps {
   user: AuthUser;
   onToast: (type: "success" | "error" | "info", text: string) => void;
 }
 
-interface TrackItem {
-  title: string;
-  artist: string;
-  requester: string;
-  videoId?: string;
-}
-
-const DEMO_TRACKS: TrackItem[] = [
-  { title: "Sial", artist: "Mahalini", requester: "Nadia Pratama", videoId: "fWNaR-rxAic" },
-  { title: "Komang", artist: "Raim Laode", requester: "Rizky_ID", videoId: "2Vv-BfVoq4g" },
-];
-
 export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToast }) => {
-  const [enabled, setEnabled] = useState(true);
-  const [templateId, setTemplateId] = useState("template-1");
-  const [volume, setVolume] = useState(75);
-  const [currentTrack, setCurrentTrack] = useState<TrackItem>(DEMO_TRACKS[0]);
-  const [isPlayingPreview, setIsPlayingPreview] = useState(false);
+  const {
+    enabled,
+    toggleEnabled,
+    templateId,
+    setTemplateId,
+    volume,
+    setVolume,
+    commands,
+    setCommands,
+    requestFormat,
+    setRequestFormat,
+    maxDurationMinutes,
+    setMaxDurationMinutes,
+    currentTrack,
+    queue,
+    isPlaying,
+    enqueueOrPlay,
+    skipTrack,
+    removeFromQueue,
+    stopTrack,
+    persistConfig,
+  } = useMusicPlayer();
+
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
-  const audioCtxRef = useRef<AudioContext | null>(null);
+  const [demoCursor, setDemoCursor] = useState(0);
+  const [hostRequestText, setHostRequestText] = useState("");
+  const [requestingHost, setRequestingHost] = useState(false);
 
-  useEffect(() => {
-    api
-      .getOverlayConfigs()
-      .then((res) => {
-        const cfg = res.configs?.music_request;
-        if (cfg) {
-          setTemplateId(cfg.template_id || "template-1");
-          if (typeof cfg.settings?.enabled === "boolean") setEnabled(cfg.settings.enabled);
-          if (typeof cfg.settings?.volume === "number") setVolume(cfg.settings.volume);
-        }
-      })
-      .catch(() => {});
+  const previewTrack = currentTrack || DEMO_TRACKS[0];
 
-    return () => {
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close().catch(() => {});
-      }
-    };
-  }, []);
+  const primaryCommand =
+    commands
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean)[0] || "!play";
 
-  const persistConfig = async (nextEnabled: boolean, nextTemplate: string, nextVol: number) => {
-    try {
-      await api.saveOverlayConfig("music_request", nextTemplate, {
-        enabled: nextEnabled,
-        volume: nextVol,
-      });
-    } catch {
-      // Abaikan jika offline saat preview
-    }
-  };
+  const formatHint =
+    requestFormat === "artist_title" ? "Artis - Judul Lagu" : "Judul Lagu - Artis";
+  const formatExample =
+    requestFormat === "artist_title"
+      ? `${primaryCommand} Mahalini - Sial`
+      : `${primaryCommand} Sial - Mahalini`;
 
   const handleToggleEnabled = async (checked: boolean) => {
-    setEnabled(checked);
-    await persistConfig(checked, templateId, volume);
+    await toggleEnabled(checked);
     onToast(
       checked ? "success" : "info",
-      checked ? "Music Request DIAKTIFKAN." : "Music Request DINONAKTIFKAN."
+      checked
+        ? "Music Request DIAKTIFKAN."
+        : "Music Request DINONAKTIFKAN — pemutaran & antrean dibersihkan."
     );
   };
 
-  // Putar audio melodi instan saat Tes Request agar audio langsung jalan
-  const playPreviewAudio = () => {
-    try {
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close().catch(() => {});
-      }
-      const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-      audioCtxRef.current = ctx;
-      const gainLevel = Math.max(0.02, (volume / 100) * 0.14);
-      const melody = [392.0, 493.88, 587.33, 783.99, 659.25, 587.33];
-      melody.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.value = freq;
-        const t = ctx.currentTime + idx * 0.22;
-        gain.gain.setValueAtTime(gainLevel, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.38);
-      });
-      setIsPlayingPreview(true);
-      setTimeout(() => setIsPlayingPreview(false), 1800);
-    } catch {
-      // fallback
+  const handleTestRequest = () => {
+    const next = DEMO_TRACKS[demoCursor % DEMO_TRACKS.length];
+    setDemoCursor((c) => c + 1);
+    const result = enqueueOrPlay(next);
+    if (result === "queued") {
+      onToast("info", `Masuk antrean: ${next.title} — ${next.artist}`);
+    } else {
+      onToast("success", `Memutar demo: ${next.title} — ${next.artist}`);
     }
   };
 
-  const handleTestRequest = async () => {
-    const next = currentTrack.title === DEMO_TRACKS[0].title ? DEMO_TRACKS[1] : DEMO_TRACKS[0];
-    setCurrentTrack(next);
-    playPreviewAudio();
-
-    try {
-      await api.triggerOverlayTest("music_request", templateId, {
-        title: next.title,
-        artist: next.artist,
-        requester: next.requester,
-        videoId: next.videoId,
-      });
-      onToast("success", `Memutar demo request: ${next.title} — ${next.artist}`);
-    } catch {
-      onToast("info", `Preview audio diputar: ${next.title} — ${next.artist}`);
-    }
+  const handleSkip = () => {
+    const hasNext = skipTrack();
+    onToast(
+      "info",
+      hasNext ? "Lanjut ke lagu berikutnya di antrean." : "Antrean kosong — pemutaran dihentikan."
+    );
   };
 
   const handleStopAudio = () => {
-    if (audioCtxRef.current) {
-      audioCtxRef.current.close().catch(() => {});
-      audioCtxRef.current = null;
+    stopTrack();
+    onToast("info", "Pemutaran lagu dihentikan.");
+  };
+
+  const handleHostRequestSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = hostRequestText.trim();
+    if (!raw || requestingHost) return;
+
+    const cmdList = commands
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean);
+    const escaped = cmdList.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const strictRegex =
+      escaped.length > 0 ? new RegExp(`^(?:${escaped.join("|")})\\s+.+$`, "i") : null;
+
+    if (!strictRegex || !strictRegex.test(raw)) {
+      onToast(
+        "error",
+        `Gunakan perintah yang tersimpan (${cmdList.join(", ")}). Contoh: ${formatExample}`
+      );
+      return;
     }
-    setIsPlayingPreview(false);
+
+    setRequestingHost(true);
+    try {
+      const res = await api.requestHostMusic(raw);
+      const status = enqueueOrPlay(res.track);
+      setHostRequestText("");
+      if (status === "queued") {
+        onToast("info", `Masuk antrean: ${res.track.title} — ${res.track.artist}`);
+      } else {
+        onToast("success", `Memutar: ${res.track.title} — ${res.track.artist}`);
+      }
+    } catch (err) {
+      onToast("error", err instanceof Error ? err.message : "Gagal memproses request lagu.");
+    } finally {
+      setRequestingHost(false);
+    }
   };
 
   const overlayUrl = buildOverlayUrl("music_request", templateId, user.overlay_token);
@@ -132,7 +146,7 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
   const handleCopy = async () => {
     await navigator.clipboard.writeText(overlayUrl);
     setCopied(true);
-    onToast("success", "Link Music Request bertoken disalin!");
+    onToast("success", "Link overlay visual Music Request bertoken disalin!");
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -142,7 +156,11 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
         <div>
           <h1 className="text-2xl font-extrabold text-white tracking-tight">Music Request</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Penonton cukup komentar <code className="text-cyan-300">Judul Lagu, Nama Artis</code> untuk memutar lagu otomatis.
+            Penonton cukup komentar{" "}
+            <code className="text-cyan-300">
+              {primaryCommand} {formatHint}
+            </code>{" "}
+            untuk memutar lagu otomatis.
           </p>
         </div>
 
@@ -186,7 +204,7 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
                     key={tpl.id}
                     onClick={() => {
                       setTemplateId(tpl.id);
-                      persistConfig(enabled, tpl.id, volume);
+                      persistConfig(enabled, tpl.id, volume, commands, maxDurationMinutes);
                     }}
                     className={`w-full text-left p-2.5 rounded-xl border transition ${
                       active
@@ -213,6 +231,75 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
           </div>
 
           <div className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div className="sm:col-span-7">
+                <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                  Perintah Request (pisah koma)
+                </label>
+                <input
+                  type="text"
+                  value={commands}
+                  onChange={(e) => setCommands(e.target.value)}
+                  placeholder="!play, !req, !request"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-cyan-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+
+              <div className="sm:col-span-5">
+                <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-300 mb-1">
+                  <Clock className="w-3 h-3 text-cyan-400" />
+                  <span>Maks. Menit (0 = Full)</span>
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={60}
+                  value={maxDurationMinutes}
+                  onChange={(e) => setMaxDurationMinutes(Number(e.target.value))}
+                  placeholder="0"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                Format Request
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { id: "title_artist" as const, label: "1. Judul Lagu - Artis" },
+                  { id: "artist_title" as const, label: "2. Artis - Judul Lagu" },
+                ].map((opt) => {
+                  const selected = requestFormat === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setRequestFormat(opt.id);
+                        persistConfig(
+                          enabled,
+                          templateId,
+                          volume,
+                          commands,
+                          maxDurationMinutes,
+                          opt.id
+                        );
+                      }}
+                      className={`px-3 py-2 rounded-xl border text-[11px] font-bold transition ${
+                        selected
+                          ? "bg-cyan-500/15 border-cyan-400/60 text-cyan-200"
+                          : "bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div>
               <label className="flex items-center justify-between text-xs font-semibold text-slate-300 mb-1.5">
                 <span className="inline-flex items-center gap-1.5">
@@ -227,41 +314,54 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
                 max={100}
                 value={volume}
                 onChange={(e) => setVolume(Number(e.target.value))}
-                onMouseUp={() => persistConfig(enabled, templateId, volume)}
+                onMouseUp={() =>
+                  persistConfig(enabled, templateId, volume, commands, maxDurationMinutes)
+                }
+                onTouchEnd={() =>
+                  persistConfig(enabled, templateId, volume, commands, maxDurationMinutes)
+                }
                 className="w-full accent-cyan-400"
               />
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 onClick={handleTestRequest}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-rose-500 text-white text-xs font-bold shadow-lg shadow-cyan-500/20"
+                className="inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-rose-500 text-white text-xs font-bold shadow-lg shadow-cyan-500/20"
               >
                 <Play className="w-3.5 h-3.5" />
-                <span>Tes Request</span>
+                <span>Tes</span>
               </button>
               <button
-                onClick={async () => {
-                  setSaving(true);
-                  await persistConfig(enabled, templateId, volume);
-                  setSaving(false);
-                  onToast("success", "Template Music Request disimpan & langsung aktif di OBS!");
-                }}
-                disabled={saving}
-                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold disabled:opacity-50"
+                onClick={handleSkip}
+                disabled={!isPlaying && queue.length === 0}
+                className="inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-200 text-xs font-bold disabled:opacity-45 disabled:cursor-not-allowed"
               >
-                <Save className="w-3.5 h-3.5" />
-                <span>{saving ? "..." : "Simpan"}</span>
+                <SkipForward className="w-3.5 h-3.5" />
+                <span>Skip</span>
               </button>
-              {isPlayingPreview && (
+              {isPlaying && (
                 <button
                   onClick={handleStopAudio}
-                  className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 text-rose-300 text-xs font-bold"
+                  className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-bold"
                 >
                   <Square className="w-3.5 h-3.5" />
                   <span>Stop</span>
                 </button>
               )}
+              <button
+                onClick={async () => {
+                  setSaving(true);
+                  await persistConfig(enabled, templateId, volume, commands, maxDurationMinutes);
+                  setSaving(false);
+                  onToast("success", "Pengaturan Music Request disimpan & langsung aktif di OBS!");
+                }}
+                disabled={saving}
+                className="ml-auto inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold disabled:opacity-50"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{saving ? "..." : "Simpan"}</span>
+              </button>
             </div>
 
             <div className="flex gap-2">
@@ -282,9 +382,9 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
           </div>
         </div>
 
-        {/* Kanan: Preview */}
-        <div className="lg:col-span-7 lg:sticky lg:top-0">
-          <div className="min-h-[360px] rounded-2xl border border-slate-800 bg-[radial-gradient(circle_at_top_right,#1e293b_0%,#070b14_70%)] flex flex-col overflow-hidden">
+        {/* Kanan: Preview + Daftar Antrean */}
+        <div className="lg:col-span-7 space-y-3.5 lg:sticky lg:top-0">
+          <div className="min-h-[240px] rounded-2xl border border-slate-800 bg-[radial-gradient(circle_at_top_right,#1e293b_0%,#070b14_70%)] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-950/60">
               <span className="text-xs font-semibold text-slate-300 flex items-center gap-2">
                 <Music className="w-3.5 h-3.5 text-cyan-400" />
@@ -292,20 +392,28 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
               </span>
               <span
                 className={`text-[11px] px-2 py-0.5 rounded font-semibold ${
-                  enabled
-                    ? "bg-emerald-500/15 text-emerald-300"
-                    : "bg-slate-800 text-slate-400"
+                  isPlaying
+                    ? "bg-cyan-500/15 text-cyan-300"
+                    : enabled
+                      ? "bg-emerald-500/15 text-emerald-300"
+                      : "bg-slate-800 text-slate-400"
                 }`}
               >
-                {enabled ? "Auto-Play Siap" : "Nonaktif"}
+                {isPlaying
+                  ? maxDurationMinutes > 0
+                    ? `Memutar (Maks. ${maxDurationMinutes} mnt)`
+                    : "Sedang Memutar"
+                  : enabled
+                    ? "Siap Menerima Request"
+                    : "Nonaktif"}
               </span>
             </div>
 
             <div className="flex-1 p-6 flex items-center justify-center">
               {templateId === "template-1" ? (
                 <div
-                  key={currentTrack.title}
-                  className="animate-pop inline-flex items-center gap-4 px-6 py-4 rounded-2xl bg-slate-900/90 border border-cyan-400/50 shadow-2xl min-w-[360px]"
+                  key={previewTrack.title}
+                  className="animate-pop inline-flex items-center gap-4 px-6 py-4 rounded-2xl bg-slate-900/90 border border-cyan-400/50 shadow-2xl min-w-[340px]"
                 >
                   <div
                     className="w-14 h-14 rounded-full border-2 border-cyan-400 shrink-0 animate-spin"
@@ -317,12 +425,12 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
                   />
                   <div className="flex-1 min-w-0">
                     <div className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">
-                      🎵 Now Playing • Req by {currentTrack.requester}
+                      🎵 Now Playing • Req by {previewTrack.requester}
                     </div>
                     <div className="text-base font-extrabold text-white truncate">
-                      {currentTrack.title}
+                      {previewTrack.title}
                     </div>
-                    <div className="text-xs text-slate-300">{currentTrack.artist}</div>
+                    <div className="text-xs text-slate-300 truncate">{previewTrack.artist}</div>
                   </div>
                   <div className="flex items-end gap-1 h-6">
                     <span
@@ -341,22 +449,102 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
                 </div>
               ) : (
                 <div
-                  key={currentTrack.title}
+                  key={previewTrack.title}
                   className="animate-slide inline-flex items-center gap-3.5 px-5 py-3 rounded-full bg-gradient-to-r from-slate-900/95 to-indigo-950/95 border border-rose-400/45 shadow-2xl"
                 >
                   <span className="text-xl">🎧</span>
                   <div>
                     <div className="text-sm font-extrabold text-white">
-                      {currentTrack.title}{" "}
-                      <span className="text-rose-300 font-semibold">— {currentTrack.artist}</span>
+                      {previewTrack.title}{" "}
+                      <span className="text-rose-300 font-semibold">— {previewTrack.artist}</span>
                     </div>
                     <div className="text-[11px] text-slate-400">
-                      Request dari @{currentTrack.requester}
+                      Request dari @{previewTrack.requester}
                     </div>
                   </div>
                 </div>
               )}
             </div>
+          </div>
+
+          {/* Request Lagu Sendiri (Host) */}
+          <form
+            onSubmit={handleHostRequestSubmit}
+            className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-2"
+          >
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Request Lagu (Host)
+              </label>
+              <span className="text-[10px] font-mono text-cyan-300">
+                Format: {primaryCommand} {formatHint}
+              </span>
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={hostRequestText}
+                onChange={(e) => setHostRequestText(e.target.value)}
+                disabled={requestingHost}
+                placeholder={`Contoh: ${formatExample}`}
+                className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 disabled:opacity-60"
+              />
+              <button
+                type="submit"
+                disabled={requestingHost || !hostRequestText.trim()}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:opacity-95 disabled:opacity-50 text-white text-xs font-bold shrink-0 transition"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>{requestingHost ? "Mencari..." : "Request"}</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Daftar Antrean Lagu */}
+          <div className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <ListMusic className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Daftar Antrean Lagu</span>
+              </div>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-cyan-300">
+                {queue.length} Antrean
+              </span>
+            </div>
+
+            {queue.length === 0 ? (
+              <div className="py-5 text-center text-xs text-slate-500 rounded-xl bg-slate-950/60 border border-slate-800/70">
+                Belum ada lagu di antrean. Request baru saat lagu sedang berjalan akan masuk ke sini.
+              </div>
+            ) : (
+              <div className="space-y-1.5 max-h-[165px] overflow-y-auto pr-1">
+                {queue.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-5 h-5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white truncate">{item.title}</div>
+                        <div className="text-[11px] text-slate-400 truncate">
+                          {item.artist} • Req @{item.requester}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => removeFromQueue(item.id)}
+                      title="Hapus dari antrean"
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import {
   Layers,
   Type,
   Music,
+  FileText,
   Mic,
   Info,
   Users,
@@ -20,6 +21,7 @@ export type NavKey =
   | "overlay"
   | "running_text"
   | "music_request"
+  | "music_lyric"
   | "auto_caption"
   | "info";
 
@@ -44,6 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { key: "overlay", label: "Overlay", icon: Layers },
     { key: "running_text", label: "Running Text", icon: Type },
     { key: "music_request", label: "Music Request", icon: Music },
+    { key: "music_lyric", label: "Music Lyric", icon: FileText },
     { key: "auto_caption", label: "Auto Caption", icon: Mic },
     { key: "info", label: "Informasi", icon: Info },
   ];

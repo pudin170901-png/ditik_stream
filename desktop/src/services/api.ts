@@ -7,7 +7,7 @@ export const OVERLAY_BASE = `${VPS_DOMAIN}/overlay`;
 
 // Konfigurasi GitHub Releases untuk sinkronisasi Cek Update
 export const GITHUB_REPO = "pudin170901-png/ditik_stream";
-export const APP_VERSION = "1.0.6";
+export const APP_VERSION = "1.0.7";
 export const CREATOR_INFO = {
   brand: "DiTik Studio",
   website: "https://ditik.saz.web.id",
@@ -208,6 +208,32 @@ export const api = {
     await request("/overlay/caption", {
       method: "POST",
       body: JSON.stringify({ text, is_final }),
+    });
+  },
+
+  async requestHostMusic(text: string): Promise<{
+    track: { title: string; artist: string; requester: string; videoId?: string };
+  }> {
+    return request("/overlay/music-request", {
+      method: "POST",
+      body: JSON.stringify({ text }),
+    });
+  },
+
+  async syncMusicLyrics(payload: {
+    title?: string;
+    artist?: string;
+    started_at?: number;
+    duration_sec?: number;
+    position_ms?: number;
+    clear?: boolean;
+  }): Promise<{
+    synced: boolean;
+    lines: Array<{ timeMs: number; text: string }>;
+  }> {
+    return request("/overlay/music-lyric", {
+      method: "POST",
+      body: JSON.stringify(payload),
     });
   },
 };

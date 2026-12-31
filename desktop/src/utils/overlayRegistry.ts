@@ -296,6 +296,30 @@ export const MUSIC_REQUEST_TEMPLATES: OverlayTemplateMeta[] = [
   },
 ];
 
+export const MUSIC_LYRIC_TEMPLATES: OverlayTemplateMeta[] = [
+  {
+    id: "template-1",
+    name: "Minimalist Synced Lyric",
+    description: "Lirik berjalan minimalis transparan dengan animasi halus sinkron otomatis dengan Music Request",
+    badge: "Minimalis",
+    accent: "#22d3ee",
+  },
+  {
+    id: "template-2",
+    name: "3D Split Ribbon Kinetic",
+    description: "Dua pita lirik 3D Electric Lime (#d1fe01) dengan animasi split masuk-keluar, kilatan cahaya & progress bar",
+    badge: "3D Ribbon",
+    accent: "#d1fe01",
+  },
+  {
+    id: "template-3",
+    name: "Interlock Brutalist",
+    description: "Tipografi Swiss-Brutalist Electric Lime (#d1fe01) & Putih tanpa bingkai, kata vertikal, cincin outline & animasi staggered",
+    badge: "Brutalist",
+    accent: "#d1fe01",
+  },
+];
+
 export const AUTO_CAPTION_TEMPLATES: OverlayTemplateMeta[] = [
   {
     id: "template-1",

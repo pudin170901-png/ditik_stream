@@ -36,6 +36,7 @@ export type AllOverlayType =
   | CoreOverlayType
   | "running_text"
   | "music_request"
+  | "music_lyric"
   | "auto_caption";
 
 export interface OverlayTemplateMeta {
