@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="ditikBg" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="ditikAccent" x1="28" y1="26" x2="100" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="55%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#ditikBg)" stroke="url(#ditikAccent)" stroke-width="4"/>
+  <path d="M36 34H58C76 34 88 46.5 88 64C88 81.5 76 94 58 94H36V34Z" stroke="url(#ditikAccent)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M52 50L72 64L52 78V50Z" fill="#22D3EE"/>
+  <circle cx="96" cy="34" r="7" fill="#F43F5E"/>
+</svg>

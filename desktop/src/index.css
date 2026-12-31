@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0c1220;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #24324f;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #38bdf8;
+  }
+}
+
+@keyframes marqueeRun {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes fadeCycle {
+  0% { opacity: 0; transform: translateY(6px); }
+  15% { opacity: 1; transform: translateY(0); }
+  85% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.86) translateY(10px); }
+  70% { opacity: 1; transform: scale(1.03) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes floatHeart {
+  0% { opacity: 0; transform: translateY(16px) scale(0.85); }
+  20% { opacity: 1; transform: translateY(0) scale(1.04); }
+  100% { opacity: 0; transform: translateY(-48px) scale(0.95); }
+}
+
+@keyframes eqBar {
+  0%, 100% { height: 6px; }
+  50% { height: 22px; }
+}
+
+.animate-marquee { animation: marqueeRun 16s linear infinite; }
+.animate-fade-cycle { animation: fadeCycle 3.2s ease-in-out both; }
+.animate-pop { animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-slide { animation: slideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-float-heart { animation: floatHeart 1.8s ease-out forwards; }

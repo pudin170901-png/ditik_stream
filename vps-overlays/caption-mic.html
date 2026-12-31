@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DiTik Auto Caption — Mic Capture</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+        background: #070b14;
+        color: #f8fafc;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .card {
+        width: 100%;
+        max-width: 560px;
+        background: #0c1220;
+        border: 1px solid #1e293b;
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      }
+      h1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+      .sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
+      .row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+      select, button {
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        border: 1px solid #334155;
+        background: #020617;
+        color: #fff;
+      }
+      select { flex: 1; }
+      .btn-start { background: linear-gradient(90deg, #06b6d4, #6366f1); border: none; cursor: pointer; }
+      .btn-stop { background: #f43f5e; border: none; cursor: pointer; }
+      .meter-wrap { height: 10px; background: #020617; border-radius: 999px; overflow: hidden; border: 1px solid #1e293b; margin-bottom: 16px; }
+      .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22d3ee, #34d399, #f43f5e); transition: width 60ms linear; }
+      .box {
+        min-height: 92px;
+        padding: 16px;
+        border-radius: 14px;
+        background: #020617;
+        border: 1px solid rgba(34, 211, 238, 0.35);
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.4;
+        color: #e2e8f0;
+      }
+      .status { margin-top: 12px; font-size: 12px; color: #34d399; font-weight: 600; }
+      .err { color: #fb7185; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>🎙️ DiTik Auto Caption (Mic Capture)</h1>
+      <p class="sub">
+        Biarkan tab ini terbuka di background — suara mic, podcast, atau vokal langsung dikirim real-time ke Overlay OBS &amp; Aplikasi DiTik, aman meski Anda pindah menu di aplikasi!
+      </p>
+
+      <div class="row">
+        <select id="lang">
+          <option value="id-ID">Bahasa Indonesia (id-ID)</option>
+          <option value="en-US">English (en-US)</option>
+          <option value="ms-MY">Bahasa Melayu (ms-MY)</option>
+        </select>
+        <button id="toggleBtn" class="btn-start">Mulai Tangkap Suara</button>
+      </div>
+
+      <div class="meter-wrap"><div id="meter" class="meter-fill"></div></div>
+      <div id="captionBox" class="box">Klik "Mulai Tangkap Suara" lalu mulai berbicara...</div>
+      <div id="status" class="status">Menghubungkan ke server DiTik...</div>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get("token") || "";
+      const initLang = params.get("lang") || "id-ID";
+      const langSelect = document.getElementById("lang");
+      const toggleBtn = document.getElementById("toggleBtn");
+      const captionBox = document.getElementById("captionBox");
+      const statusEl = document.getElementById("status");
+      const meterEl = document.getElementById("meter");
+      langSelect.value = initLang;
+
+      let ws = null;
+      let wsReady = false;
+      let listening = false;
+      let recognition = null;
+      let stream = null;
+      let audioCtx = null;
+      let rafId = null;
+      let lastSent = 0;
+
+      function setStatus(text, isErr = false) {
+        statusEl.textContent = text;
+        statusEl.className = isErr ? "status err" : "status";
+      }
+
+      function connectWs() {
+        if (!token) {
+          setStatus("Token tidak ditemukan di URL.", true);
+          return;
+        }
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        ws = new WebSocket(`${proto}//${location.host}/ws?token=${encodeURIComponent(token)}`);
+        ws.onopen = () => {
+          wsReady = true;
+          setStatus("● Terhubung ke OBS & Aplikasi DiTik — siap menangkap suara.");
+        };
+        ws.onclose = (ev) => {
+          wsReady = false;
+          if (ev.code === 4001 || ev.code === 4003) {
+            setStatus("Token tidak valid atau masa aktif berakhir.", true);
+            stopAll();
+            return;
+          }
+          setStatus("Menyambungkan ulang ke server...", true);
+          setTimeout(connectWs, 2500);
+        };
+      }
+
+      function sendCaption(text, isFinal) {
+        const now = Date.now();
+        if (!isFinal && now - lastSent < 35) return;
+        lastSent = now;
+        // Ambil 6 kata terbaru agar responsif kata demi kata & tidak menumpuk
+        const shortText = String(text || "").trim().split(/\s+/).filter(Boolean).slice(-6).join(" ");
+        if (!shortText) return;
+        if (ws && wsReady && ws.readyState === 1) {
+          ws.send(JSON.stringify({ type: "push_caption", text: shortText, isFinal }));
+        }
+      }
+
+      async function startMeter() {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: true,
+            channelCount: 1,
+          }
+        });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.25;
+        src.connect(analyser);
+        const buf = new Uint8Array(analyser.frequencyBinCount);
+        const loop = () => {
+          analyser.getByteFrequencyData(buf);
+          let sum = 0;
+          for (let i = 0; i < buf.length; i++) sum += buf[i];
+          const pct = Math.min(100, Math.round((sum / buf.length / 60) * 100));
+          meterEl.style.width = pct + "%";
+          rafId = requestAnimationFrame(loop);
+        };
+        loop();
+      }
+
+      async function startAll() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          setStatus("Browser ini tidak mendukung SpeechRecognition. Buka halaman ini di Google Chrome atau Microsoft Edge.", true);
+          return;
+        }
+        try {
+          await startMeter();
+        } catch {
+          setStatus("Izin mikrofon ditolak. Izinkan mikrofon pada browser.", true);
+          return;
+        }
+
+        recognition = new SR();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = langSelect.value;
+        recognition.maxAlternatives = 1;
+
+        recognition.onresult = (event) => {
+          let interim = "";
+          let finalStr = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const r = event.results[i];
+            if (r.isFinal) finalStr += r[0].transcript;
+            else interim += r[0].transcript;
+          }
+          const txt = (finalStr || interim).trim();
+          if (txt) {
+            captionBox.textContent = txt;
+            captionBox.style.color = finalStr ? "#ffffff" : "#67e8f9";
+            sendCaption(txt, Boolean(finalStr));
+          }
+        };
+
+        recognition.onerror = (e) => {
+          if (e.error === "not-allowed") {
+            setStatus("Izin mikrofon ditolak.", true);
+            stopAll();
+          }
+        };
+
+        recognition.onend = () => {
+          if (listening) {
+            try { recognition.start(); } catch { setTimeout(() => { if (listening) try { recognition.start(); } catch {} }, 150); }
+          }
+        };
+
+        listening = true;
+        toggleBtn.textContent = "Hentikan Tangkap Suara";
+        toggleBtn.className = "btn-stop";
+        captionBox.textContent = "Mendengarkan suara...";
+        recognition.start();
+        if (ws && wsReady && ws.readyState === 1) {
+          ws.send(JSON.stringify({ type: "caption_status", active: true }));
+        }
+        setStatus("● Auto Caption AKTIF! Teks langsung tampil di OBS & Live Preview Aplikasi DiTik.");
+      }
+
+      function stopAll() {
+        listening = false;
+        if (ws && wsReady && ws.readyState === 1) {
+          ws.send(JSON.stringify({ type: "caption_status", active: false }));
+        }
+        toggleBtn.textContent = "Mulai Tangkap Suara";
+        toggleBtn.className = "btn-start";
+        meterEl.style.width = "0%";
+        if (recognition) { try { recognition.stop(); } catch {} recognition = null; }
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+        if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        if (listening) stopAll();
+        else startAll();
+      });
+
+      connectWs();
+    </script>
+  </body>
+</html>
