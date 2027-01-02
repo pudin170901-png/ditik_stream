@@ -1,6 +1,6 @@
 [package]
 name = "ditik-desktop"
-version = "1.0.8"
+version = "1.0.9"
 description = "DiTik — TikTok Live Overlay Studio"
 authors = ["DiTik Studio"]
 edition = "2021"

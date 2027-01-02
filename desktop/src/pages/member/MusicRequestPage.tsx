@@ -198,23 +198,25 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
           </p>
         </div>
 
-        {/* Checkbox Aktif / Nonaktif */}
-        <label className="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-[#0c1220] border border-slate-800 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(e) => handleToggleEnabled(e.target.checked)}
-            className="w-4 h-4 rounded accent-cyan-400 cursor-pointer"
-          />
-          <span className="text-xs font-bold text-white">
-            {enabled ? "Music Request Aktif" : "Music Request Nonaktif"}
-          </span>
-          <span
-            className={`w-2.5 h-2.5 rounded-full ${
-              enabled ? "bg-emerald-400 shadow-[0_0_10px_#34d399]" : "bg-slate-600"
-            }`}
-          />
-        </label>
+        {/* Checkbox Aktif / Nonaktif — hanya tampil di mode Request Komentar */}
+        {!isGlobalMode && (
+          <label className="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-[#0c1220] border border-slate-800 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={enabled}
+              onChange={(e) => handleToggleEnabled(e.target.checked)}
+              className="w-4 h-4 rounded accent-cyan-400 cursor-pointer"
+            />
+            <span className="text-xs font-bold text-white">
+              {enabled ? "Music Request Aktif" : "Music Request Nonaktif"}
+            </span>
+            <span
+              className={`w-2.5 h-2.5 rounded-full ${
+                enabled ? "bg-emerald-400 shadow-[0_0_10px_#34d399]" : "bg-slate-600"
+              }`}
+            />
+          </label>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -324,6 +326,13 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
                 <button
                   type="button"
                   onClick={() => {
+                    if (!isGlobalMode && enabled) {
+                      onToast(
+                        "error",
+                        "Nonaktifkan Music Request terlebih dahulu sebelum pindah ke Global."
+                      );
+                      return;
+                    }
                     setLyricSource("global");
                     persistConfig(
                       enabled,
@@ -336,48 +345,63 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
                     );
                     onToast("info", "Sumber Overlay: Global Browser/App (sinkron Music Lyric).");
                   }}
+                  title={
+                    !isGlobalMode && enabled
+                      ? "Nonaktifkan Music Request terlebih dahulu sebelum pindah ke Global"
+                      : undefined
+                  }
                   className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-[11px] font-bold transition ${
                     isGlobalMode
                       ? "bg-emerald-500/15 border-emerald-400/60 text-emerald-200"
-                      : "bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
+                      : enabled
+                        ? "bg-slate-950/50 border-slate-800 text-slate-500 opacity-50 cursor-not-allowed"
+                        : "bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
                   }`}
                 >
                   <Globe className="w-3.5 h-3.5 shrink-0" />
                   <span>Global (Browser)</span>
                 </button>
               </div>
+              {!isGlobalMode && enabled && (
+                <p className="text-[11px] text-amber-300/90">
+                  Nonaktifkan <b>Music Request</b> terlebih dahulu jika ingin pindah ke mode{" "}
+                  <b>Global</b>.
+                </p>
+              )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-              <div className="sm:col-span-7">
-                <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                  Perintah Request (pisah koma)
-                </label>
-                <input
-                  type="text"
-                  value={commands}
-                  onChange={(e) => setCommands(e.target.value)}
-                  placeholder="!play, !req, !request"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-cyan-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-400"
-                />
-              </div>
+            {!isGlobalMode && (
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div className="sm:col-span-7">
+                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                    Perintah Request (pisah koma)
+                  </label>
+                  <input
+                    type="text"
+                    value={commands}
+                    onChange={(e) => setCommands(e.target.value)}
+                    placeholder="!play, !req, !request"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-cyan-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
 
-              <div className="sm:col-span-5">
-                <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-300 mb-1">
-                  <Clock className="w-3 h-3 text-cyan-400" />
-                  <span>Maks. Menit (0 = Full)</span>
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={60}
-                  value={maxDurationMinutes}
-                  onChange={(e) => setMaxDurationMinutes(Number(e.target.value))}
-                  placeholder="0"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-400"
-                />
+                <div className="sm:col-span-5">
+                  <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-300 mb-1">
+                    <Clock className="w-3 h-3 text-cyan-400" />
+                    <span>Maks. Menit (0 = Full)</span>
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={60}
+                    value={maxDurationMinutes}
+                    onChange={(e) => setMaxDurationMinutes(Number(e.target.value))}
+                    placeholder="0"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             <div>
               <label className="block text-[11px] font-semibold text-slate-300 mb-1">
@@ -737,6 +761,176 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
                     </div>
                   )}
                 </div>
+              ) : templateId === "template-7" ? (
+                <div
+                  key={`${previewPrimary}-${previewSecondary}`}
+                  className="animate-slide"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    maxWidth: "100%",
+                    color: "#eef6ff",
+                  }}
+                >
+                  <style>{`
+                    .mr-preview7-wt {
+                      display: inline-block;
+                      opacity: 0;
+                      animation: mrPreview7Slide 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                    }
+                    @keyframes mrPreview7Slide {
+                      0% { opacity: 0; transform: translateX(-8px); }
+                      100% { opacity: 1; transform: translateX(0); }
+                    }
+                  `}</style>
+                  <div
+                    style={{
+                      position: "relative",
+                      zIndex: 2,
+                      padding: "4px",
+                      borderRadius: "9999px",
+                      background: "#0f1724",
+                      border: "1.8px solid #4f85ef",
+                      boxShadow: "0 4px 14px rgba(10, 20, 38, 0.6)",
+                      display: "inline-flex",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <svg
+                      className="animate-spin"
+                      width="40"
+                      height="40"
+                      viewBox="0 0 44 44"
+                      fill="none"
+                      style={{ animationDuration: "5s", flexShrink: 0 }}
+                    >
+                      <circle
+                        cx="22"
+                        cy="22"
+                        r="20"
+                        fill="rgba(14,22,36,0.9)"
+                        stroke="#4f85ef"
+                        strokeWidth="1.6"
+                      />
+                      <circle
+                        cx="22"
+                        cy="22"
+                        r="13"
+                        stroke="#1e74bd"
+                        strokeWidth="1.1"
+                        strokeDasharray="7 5"
+                      />
+                      <circle cx="22" cy="22" r="4.5" fill="#4f85ef" />
+                      <circle cx="22" cy="22" r="1.6" fill="#eaf2fc" />
+                    </svg>
+                  </div>
+                  <div
+                    style={{
+                      marginLeft: "-14px",
+                      width: "300px",
+                      maxWidth: "78vw",
+                      padding: "10px 18px 10px 24px",
+                      background:
+                        "linear-gradient(90deg, rgba(30, 116, 189, 0.36), rgba(16, 28, 44, 0.82))",
+                      borderTop: "1.5px solid #4f85ef",
+                      borderRight: "1px solid rgba(79, 133, 239, 0.35)",
+                      borderRadius: "0 9999px 9999px 0",
+                      minWidth: 0,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "8px",
+                        fontSize: "9.5px",
+                        letterSpacing: "0.1em",
+                        textTransform: "uppercase",
+                        color: "#9fc2ff",
+                        fontWeight: 700,
+                      }}
+                    >
+                      <span
+                        style={{
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
+                        {isGlobalMode ? previewTrack.requester : `@${previewTrack.requester}`}
+                      </span>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "flex-end",
+                          gap: "2.5px",
+                          height: "10px",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <span
+                          className="animate-pulse"
+                          style={{ width: "2.5px", height: "10px", background: "#4f85ef", borderRadius: "1px" }}
+                        />
+                        <span
+                          className="animate-pulse"
+                          style={{ width: "2.5px", height: "7px", background: "#1e74bd", borderRadius: "1px" }}
+                        />
+                        <span
+                          className="animate-pulse"
+                          style={{ width: "2.5px", height: "10px", background: "#4f85ef", borderRadius: "1px" }}
+                        />
+                        <span
+                          className="animate-pulse"
+                          style={{ width: "2.5px", height: "6px", background: "#1e74bd", borderRadius: "1px" }}
+                        />
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "13.5px",
+                        fontWeight: 700,
+                        color: "#fff",
+                        marginTop: "2px",
+                        lineHeight: 1.28,
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {previewPrimary
+                        .trim()
+                        .split(/\s+/)
+                        .filter(Boolean)
+                        .map((word, idx, arr) => (
+                          <React.Fragment key={`${word}-${idx}`}>
+                            <span
+                              className="mr-preview7-wt"
+                              style={{ animationDelay: `${(idx * 0.23).toFixed(3)}s` }}
+                            >
+                              {word}
+                            </span>
+                            {idx < arr.length - 1 ? " " : ""}
+                          </React.Fragment>
+                        ))}
+                    </div>
+                    {previewSecondary && (
+                      <div
+                        style={{
+                          fontSize: "10.5px",
+                          color: "#c7dfff",
+                          opacity: 0.8,
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
+                        {previewSecondary}
+                      </div>
+                    )}
+                  </div>
+                </div>
               ) : (
                 <div
                   key={previewTrack.title}
@@ -761,85 +955,88 @@ export const MusicRequestPage: React.FC<MusicRequestPageProps> = ({ user, onToas
             </div>
           </div>
 
-          {/* Request Lagu Sendiri (Host) */}
-          <form
-            onSubmit={handleHostRequestSubmit}
-            className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-2"
-          >
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Request Lagu (Host)
-              </label>
-              <span className="text-[10px] font-mono text-cyan-300">
-                Format: {primaryCommand} {formatHint}
-              </span>
-            </div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={hostRequestText}
-                onChange={(e) => setHostRequestText(e.target.value)}
-                disabled={requestingHost}
-                placeholder={`Contoh: ${formatExample}`}
-                className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 disabled:opacity-60"
-              />
-              <button
-                type="submit"
-                disabled={requestingHost || !hostRequestText.trim()}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:opacity-95 disabled:opacity-50 text-white text-xs font-bold shrink-0 transition"
+          {/* Request Lagu Sendiri (Host) & Daftar Antrean — hanya tampil di mode Request Komentar */}
+          {!isGlobalMode && (
+            <>
+              <form
+                onSubmit={handleHostRequestSubmit}
+                className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-2"
               >
-                <Send className="w-3.5 h-3.5" />
-                <span>{requestingHost ? "Mencari..." : "Request"}</span>
-              </button>
-            </div>
-          </form>
-
-          {/* Daftar Antrean Lagu */}
-          <div className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <ListMusic className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Daftar Antrean Lagu</span>
-              </div>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-cyan-300">
-                {queue.length} Antrean
-              </span>
-            </div>
-
-            {queue.length === 0 ? (
-              <div className="py-5 text-center text-xs text-slate-500 rounded-xl bg-slate-950/60 border border-slate-800/70">
-                Belum ada lagu di antrean. Request baru saat lagu sedang berjalan akan masuk ke sini.
-              </div>
-            ) : (
-              <div className="space-y-1.5 max-h-[165px] overflow-y-auto pr-1">
-                {queue.map((item, idx) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800"
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Request Lagu (Host)
+                  </label>
+                  <span className="text-[10px] font-mono text-cyan-300">
+                    Format: {primaryCommand} {formatHint}
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={hostRequestText}
+                    onChange={(e) => setHostRequestText(e.target.value)}
+                    disabled={requestingHost}
+                    placeholder={`Contoh: ${formatExample}`}
+                    className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 disabled:opacity-60"
+                  />
+                  <button
+                    type="submit"
+                    disabled={requestingHost || !hostRequestText.trim()}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:opacity-95 disabled:opacity-50 text-white text-xs font-bold shrink-0 transition"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-5 h-5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[10px] font-extrabold flex items-center justify-center shrink-0">
-                        {idx + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-white truncate">{item.title}</div>
-                        <div className="text-[11px] text-slate-400 truncate">
-                          {item.artist} • Req @{item.requester}
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => removeFromQueue(item.id)}
-                      title="Hapus dari antrean"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <Send className="w-3.5 h-3.5" />
+                    <span>{requestingHost ? "Mencari..." : "Request"}</span>
+                  </button>
+                </div>
+              </form>
+
+              <div className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <ListMusic className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>Daftar Antrean Lagu</span>
                   </div>
-                ))}
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-cyan-300">
+                    {queue.length} Antrean
+                  </span>
+                </div>
+
+                {queue.length === 0 ? (
+                  <div className="py-5 text-center text-xs text-slate-500 rounded-xl bg-slate-950/60 border border-slate-800/70">
+                    Belum ada lagu di antrean. Request baru saat lagu sedang berjalan akan masuk ke sini.
+                  </div>
+                ) : (
+                  <div className="space-y-1.5 max-h-[165px] overflow-y-auto pr-1">
+                    {queue.map((item, idx) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-5 h-5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-white truncate">{item.title}</div>
+                            <div className="text-[11px] text-slate-400 truncate">
+                              {item.artist} • Req @{item.requester}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => removeFromQueue(item.id)}
+                          title="Hapus dari antrean"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -369,6 +369,7 @@ export const MusicPlayerProvider: React.FC<{
 
   const setLyricSource = (nextSource: MusicLyricSource) => {
     if (lyricSourceRef.current === nextSource) return;
+    if (nextSource === "global" && enabledRef.current) return;
     lyricSourceRef.current = nextSource;
     setLyricSourceState(nextSource);
     try {
@@ -1016,6 +1017,17 @@ export const MusicPlayerProvider: React.FC<{
             } catch {
               // abaikan
             }
+          }
+        }
+
+        // Pastikan konsistensi: jika Music Request masih aktif, paksa sumber tetap Request Komentar
+        if (enabledRef.current && lyricSourceRef.current === "global") {
+          lyricSourceRef.current = "music_request";
+          setLyricSourceState("music_request");
+          try {
+            window.localStorage.setItem(SOURCE_STORAGE_KEY, "music_request");
+          } catch {
+            // abaikan
           }
         }
       })

@@ -406,6 +406,13 @@ export const MUSIC_REQUEST_TEMPLATES: OverlayTemplateMeta[] = [
     badge: "Cinema",
     accent: "#F3E5AB",
   },
+  {
+    id: "template-7",
+    name: "Ribbon Tail Orb",
+    description: "Piringan vinyl berputar & pita ekor biru gradien dengan animasi judul kata demi kata dan equalizer",
+    badge: "Ribbon",
+    accent: "#4f85ef",
+  },
 ];
 
 export const MUSIC_LYRIC_TEMPLATES: OverlayTemplateMeta[] = [
@@ -436,6 +443,13 @@ export const MUSIC_LYRIC_TEMPLATES: OverlayTemplateMeta[] = [
     description: "Lirik kata demi kata Matte Basalt & Soft Butter (#F3E5AB) tanpa frame dengan animasi drift halus, garis tumbuh & preview baris berikutnya",
     badge: "Word-Drift",
     accent: "#F3E5AB",
+  },
+  {
+    id: "template-7",
+    name: "Vertical Poetic Column",
+    description: "Lirik kolom vertikal puitis tanpa frame dengan susunan kata zig-zag kiri-kanan & aksen biru #4f85ef",
+    badge: "Poetic",
+    accent: "#4f85ef",
   },
 ];
 

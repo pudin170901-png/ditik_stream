@@ -17,6 +17,7 @@ const DEMO_DURATION_MS = 4000;
 
 export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast }) => {
   const {
+    enabled,
     currentTrack,
     isPlaying,
     lyricLines,
@@ -217,17 +218,39 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
                 </button>
                 <button
                   type="button"
-                  onClick={() => setLyricSource("global")}
+                  onClick={() => {
+                    if (lyricSource !== "global" && enabled) {
+                      onToast(
+                        "error",
+                        "Nonaktifkan Music Request terlebih dahulu sebelum pindah ke Global."
+                      );
+                      return;
+                    }
+                    setLyricSource("global");
+                  }}
+                  title={
+                    lyricSource !== "global" && enabled
+                      ? "Nonaktifkan Music Request terlebih dahulu sebelum pindah ke Global"
+                      : undefined
+                  }
                   className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border text-[11px] font-bold transition ${
                     lyricSource === "global"
                       ? "bg-emerald-500/15 border-emerald-400/60 text-emerald-200"
-                      : "bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
+                      : enabled
+                        ? "bg-slate-950/50 border-slate-800 text-slate-500 opacity-50 cursor-not-allowed"
+                        : "bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
                   }`}
                 >
                   <Globe className="w-3.5 h-3.5 shrink-0" />
                   <span>Global (Browser)</span>
                 </button>
               </div>
+              {lyricSource !== "global" && enabled && (
+                <p className="text-[11px] text-amber-300/90">
+                  Nonaktifkan <b>Music Request</b> terlebih dahulu jika ingin pindah ke mode{" "}
+                  <b>Global</b>.
+                </p>
+              )}
             </div>
 
             <div className="flex items-center justify-between text-xs px-3 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
@@ -388,6 +411,94 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
                     Putar lagu di menu <b>Music Request</b> atau klik tombol <b>Tes Lirik</b> untuk melihat animasi.
                   </div>
                 </div>
+              ) : templateId === "template-7" ? (
+                (() => {
+                  const words = activeLine.text.trim().split(/\s+/).filter(Boolean);
+                  const rows: string[][] = [];
+                  for (let i = 0; i < words.length; i += 2) {
+                    rows.push(words.slice(i, i + 2));
+                  }
+                  return (
+                    <div
+                      key={`${templateId}-${activeIdx}-${activeLine.text}-${demoStartedAt}`}
+                      style={{
+                        width: "290px",
+                        maxWidth: "100%",
+                        padding: "8px 10px",
+                        background: "transparent",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "4px",
+                      }}
+                    >
+                      <style>{`
+                        .ml-preview-poetic-wt {
+                          display: inline-block;
+                          opacity: 0;
+                          animation: mlPreviewPoeticMask 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                        }
+                        @keyframes mlPreviewPoeticMask {
+                          0% {
+                            opacity: 0;
+                            clip-path: inset(0 100% 0 0);
+                            transform: translateY(6px);
+                          }
+                          100% {
+                            opacity: 1;
+                            clip-path: inset(0 0 0 0);
+                            transform: translateY(0);
+                          }
+                        }
+                      `}</style>
+                      <div
+                        style={{
+                          width: "36px",
+                          height: "2px",
+                          background: "#4f85ef",
+                          marginBottom: "4px",
+                        }}
+                      />
+                      {rows.map((chunk, rowIdx) => {
+                        const isLeft = rowIdx % 2 === 0;
+                        return (
+                          <div
+                            key={rowIdx}
+                            style={{
+                              display: "flex",
+                              gap: "0.32em",
+                              justifyContent: isLeft ? "flex-start" : "flex-end",
+                              paddingLeft: isLeft ? "10px" : undefined,
+                              paddingRight: isLeft ? undefined : "10px",
+                              fontSize: "19px",
+                              lineHeight: 1.35,
+                              flexWrap: "wrap",
+                            }}
+                          >
+                            {chunk.map((word, offset) => {
+                              const wordIdx = rowIdx * 2 + offset;
+                              const isAccent = wordIdx % 3 === 2;
+                              return (
+                                <span
+                                  key={`${word}-${wordIdx}`}
+                                  className="ml-preview-poetic-wt"
+                                  style={{
+                                    animationDelay: `${(wordIdx * 0.24).toFixed(3)}s`,
+                                    color: isAccent ? "#4f85ef" : "#ffffff",
+                                    fontWeight: isAccent ? 800 : 600,
+                                    textShadow:
+                                      "0 3px 14px rgba(10, 22, 42, 0.92), 0 1px 3px rgba(0, 0, 0, 0.95)",
+                                  }}
+                                >
+                                  {word}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()
               ) : templateId === "template-6" ? (
                 (() => {
                   const words = activeLine.text.trim().split(/\s+/).filter(Boolean);
