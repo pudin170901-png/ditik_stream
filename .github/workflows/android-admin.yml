@@ -1,0 +1,126 @@
+name: Build DiTik Admin APK
+
+on:
+  push:
+    tags:
+      - "admin-v*"
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish APK ke GitHub Releases (untuk Auto-Update di HP Android)"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-admin
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Read app version
+        id: meta
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=admin-v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm install
+          npm run build
+
+      - name: Add & sync Capacitor Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Decode Keystore (optional, for signed release APK)
+        id: keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ditik-admin.jks"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "path=$RUNNER_TEMP/ditik-admin.jks" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "path=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configure Android project (version, icon, signing)
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: node scripts/configure-android.mjs
+
+      - name: Build APK
+        id: apk
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ "${{ steps.keystore.outputs.signed }}" = "true" ]; then
+            ./gradlew assembleRelease --no-daemon
+            APK_SRC="app/build/outputs/apk/release/app-release.apk"
+            APK_NAME="DiTik-Admin-v${{ steps.meta.outputs.version }}.apk"
+          else
+            ./gradlew assembleDebug --no-daemon
+            APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
+            APK_NAME="DiTik-Admin-v${{ steps.meta.outputs.version }}-debug.apk"
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/android-admin/out"
+          cp "$APK_SRC" "$GITHUB_WORKSPACE/android-admin/out/$APK_NAME"
+          echo "name=$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "path=android-admin/out/$APK_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (for Android Auto-Update)
+        if: startsWith(github.ref, 'refs/tags/admin-v') || inputs.publish_release == true
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "DiTik Admin Android v${{ steps.meta.outputs.version }}"
+          body: |
+            Rilis aplikasi Android **DiTik Admin v${{ steps.meta.outputs.version }}** (khusus role Admin).
+            - Build: `${{ steps.keystore.outputs.signed == 'true' && 'Signed Release' || 'Debug (unsigned release keystore)' }}`
+            - Unduh file `.apk` di bawah untuk install atau update langsung dari dalam aplikasi.
+          files: ${{ steps.apk.outputs.path }}
+          draft: false
+          prerelease: false
