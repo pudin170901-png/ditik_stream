@@ -437,12 +437,12 @@ export const AdminMembersPage: React.FC<AdminMembersPageProps> = ({
         )}
       </main>
 
-      {/* Bottom Action Bar Tambah Member */}
+      {/* Floating Action Button Tambah (Pojok Bawah Kiri) */}
       <div
-        className="fixed inset-x-0 bottom-0 z-30 bg-[#070b14]/90 backdrop-blur-lg border-t border-slate-800/80 px-4 pt-3"
-        style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
+        className="fixed inset-x-0 z-30 pointer-events-none px-4"
+        style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))" }}
       >
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto flex justify-start">
           <button
             type="button"
             onClick={() => {
@@ -451,10 +451,10 @@ export const AdminMembersPage: React.FC<AdminMembersPageProps> = ({
               setAddExpired(toInputDate(null, 30));
               setShowAdd(true);
             }}
-            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-500 text-white text-sm font-extrabold leading-none shadow-lg shadow-cyan-500/25 active:scale-[0.99] transition"
+            className="pointer-events-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500 text-white text-sm font-extrabold leading-none shadow-2xl shadow-cyan-500/35 ring-1 ring-white/20 active:scale-95 transition"
           >
             <Plus className="w-4 h-4 shrink-0" />
-            <span>Tambah Member</span>
+            <span>Tambah</span>
           </button>
         </div>
       </div>
