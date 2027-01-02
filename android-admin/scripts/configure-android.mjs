@@ -101,3 +101,70 @@ if (fs.existsSync(stylesPath)) {
     fs.writeFileSync(stylesPath, styles, "utf8");
   }
 }
+
+// 6. Tambahkan izin REQUEST_INSTALL_PACKAGES pada AndroidManifest.xml untuk update in-app
+const manifestPath = path.join(rootDir, "android", "app", "src", "main", "AndroidManifest.xml");
+if (!fs.existsSync(manifestPath)) {
+  console.error(`[configure-android] File tidak ditemukan: ${manifestPath}`);
+  process.exit(1);
+}
+let manifest = fs.readFileSync(manifestPath, "utf8");
+if (!manifest.includes("android.permission.REQUEST_INSTALL_PACKAGES")) {
+  const internetPermRegex = /(<uses-permission\s+android:name="android\.permission\.INTERNET"\s*\/>)/;
+  if (!internetPermRegex.test(manifest)) {
+    throw new Error(
+      "Tag uses-permission INTERNET tidak ditemukan di AndroidManifest.xml."
+    );
+  }
+  manifest = manifest.replace(
+    internetPermRegex,
+    `$1\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />`
+  );
+  fs.writeFileSync(manifestPath, manifest, "utf8");
+  console.log("[configure-android] Izin REQUEST_INSTALL_PACKAGES ditambahkan ke AndroidManifest.xml.");
+} else {
+  console.log("[configure-android] Izin REQUEST_INSTALL_PACKAGES sudah ada.");
+}
+
+// 7. Salin plugin native ApkUpdaterPlugin.java ke proyek Android
+const appJavaDir = path.join(
+  rootDir,
+  "android",
+  "app",
+  "src",
+  "main",
+  "java",
+  "id",
+  "web",
+  "saz",
+  "ditik",
+  "admin"
+);
+if (!fs.existsSync(appJavaDir)) {
+  throw new Error(`Direktori Java aplikasi tidak ditemukan: ${appJavaDir}`);
+}
+const pluginSrc = path.join(rootDir, "native", "ApkUpdaterPlugin.java");
+if (!fs.existsSync(pluginSrc)) {
+  throw new Error(`File plugin native tidak ditemukan: ${pluginSrc}`);
+}
+const pluginDst = path.join(appJavaDir, "ApkUpdaterPlugin.java");
+fs.copyFileSync(pluginSrc, pluginDst);
+console.log("[configure-android] ApkUpdaterPlugin.java berhasil disalin ke proyek Android.");
+
+// 8. Daftarkan ApkUpdaterPlugin di MainActivity.java
+const mainActivityPath = path.join(appJavaDir, "MainActivity.java");
+const mainActivitySource = `package id.web.saz.ditik.admin;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(ApkUpdaterPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+}
+`;
+fs.writeFileSync(mainActivityPath, mainActivitySource, "utf8");
+console.log("[configure-android] ApkUpdaterPlugin didaftarkan di MainActivity.java.");
