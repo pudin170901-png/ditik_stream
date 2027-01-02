@@ -42,8 +42,12 @@ if (keystorePath && keystorePassword && keyAlias && keyPassword && fs.existsSync
     gradle = gradle.replace(/\s*buildTypes\s*\{/, `\n${signingBlock}`);
   }
   if (!gradle.includes("signingConfig signingConfigs.release")) {
+    const buildTypeReleaseRegex = /(buildTypes\s*\{\s*release\s*\{)/;
+    if (!buildTypeReleaseRegex.test(gradle)) {
+      throw new Error("Blok buildTypes { release { tidak ditemukan di build.gradle.");
+    }
     gradle = gradle.replace(
-      /(release\s*\{)/,
+      buildTypeReleaseRegex,
       `$1\n            signingConfig signingConfigs.release`
     );
   }
