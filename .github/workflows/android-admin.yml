@@ -124,3 +124,4 @@ jobs:
           files: ${{ steps.apk.outputs.path }}
           draft: false
           prerelease: false
+          make_latest: false

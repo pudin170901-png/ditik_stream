@@ -198,7 +198,10 @@ export const AdminMembersPage: React.FC<AdminMembersPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-slate-100 pb-24 safe-bottom">
+    <div
+      className="min-h-screen bg-[#070b14] text-slate-100"
+      style={{ paddingBottom: "calc(6.5rem + env(safe-area-inset-bottom, 0px))" }}
+    >
       {/* Sticky Header */}
       <header className="sticky top-0 z-30 bg-[#070b14]/90 backdrop-blur-lg border-b border-slate-800/80 safe-top">
         <div className="px-4 py-3 flex items-center justify-between gap-2 max-w-2xl mx-auto">
@@ -434,20 +437,27 @@ export const AdminMembersPage: React.FC<AdminMembersPageProps> = ({
         )}
       </main>
 
-      {/* Floating Action Button Tambah Member */}
-      <button
-        type="button"
-        onClick={() => {
-          setCreatedMember(null);
-          setAddName("");
-          setAddExpired(toInputDate(null, 30));
-          setShowAdd(true);
-        }}
-        className="fixed right-4 bottom-5 z-30 inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500 text-white text-sm font-extrabold shadow-2xl shadow-cyan-500/35 active:scale-95 transition safe-bottom"
+      {/* Bottom Action Bar Tambah Member */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-30 bg-[#070b14]/90 backdrop-blur-lg border-t border-slate-800/80 px-4 pt-3"
+        style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
       >
-        <Plus className="w-5 h-5" />
-        <span>Tambah</span>
-      </button>
+        <div className="max-w-2xl mx-auto">
+          <button
+            type="button"
+            onClick={() => {
+              setCreatedMember(null);
+              setAddName("");
+              setAddExpired(toInputDate(null, 30));
+              setShowAdd(true);
+            }}
+            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-500 text-white text-sm font-extrabold leading-none shadow-lg shadow-cyan-500/25 active:scale-[0.99] transition"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Tambah Member</span>
+          </button>
+        </div>
+      </div>
 
       {/* Modal Tambah Member */}
       {showAdd && (
