@@ -34,7 +34,9 @@ export const OverlayHubPage: React.FC<OverlayHubPageProps> = ({ user, onToast })
         Object.entries(res.configs || {}).forEach(([k, v]: [string, OverlayConfigRecord]) => {
           map[k] = v.template_id || "template-1";
           if (k === "chat" && v.settings) {
-            if (typeof v.settings.soundEnabled === "boolean") {
+            if (typeof v.settings.desktopSoundEnabled === "boolean") {
+              setChatSoundEnabled(v.settings.desktopSoundEnabled);
+            } else if (typeof v.settings.soundEnabled === "boolean") {
               setChatSoundEnabled(v.settings.soundEnabled);
             }
             if (v.settings.soundType === "pop_chime" || v.settings.soundType === "bubble_pop") {
@@ -59,7 +61,11 @@ export const OverlayHubPage: React.FC<OverlayHubPageProps> = ({ user, onToast })
     try {
       const settings =
         selectedType === "chat"
-          ? { soundEnabled: chatSoundEnabled, soundType: chatSoundType }
+          ? {
+              soundEnabled: false,
+              desktopSoundEnabled: chatSoundEnabled,
+              soundType: chatSoundType,
+            }
           : {};
       await api.saveOverlayConfig(selectedType, currentTemplate, settings);
       onToast("success", `Pengaturan ${currentOverlay.label} disimpan & langsung aktif di OBS!`);

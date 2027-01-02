@@ -7,6 +7,13 @@ interface ChatSoundListenerProps {
   user: AuthUser;
 }
 
+function resolveDesktopSoundEnabled(settings: Record<string, unknown>): boolean {
+  if (typeof settings.desktopSoundEnabled === "boolean") {
+    return settings.desktopSoundEnabled;
+  }
+  return Boolean(settings.soundEnabled);
+}
+
 /**
  * Listener global khusus notifikasi suara event Chat di aplikasi Desktop DiTik.
  * - 100% bebas blokir autoplay browser/OBS karena berjalan di aplikasi desktop.
@@ -23,7 +30,24 @@ export const ChatSoundListener: React.FC<ChatSoundListenerProps> = ({ user }) =>
     let active = true;
     let ws: WebSocket | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+    let lastActivityAt = Date.now();
     let localOverride = false;
+
+    const stopHeartbeat = () => {
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
+    };
+
+    const scheduleReconnect = () => {
+      if (!active || retryTimer) return;
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        connectWs();
+      }, 1000);
+    };
 
     // Muat pengaturan awal dari VPS
     api
@@ -32,7 +56,7 @@ export const ChatSoundListener: React.FC<ChatSoundListenerProps> = ({ user }) =>
         if (!active) return;
         const chatCfg = res.configs?.chat?.settings;
         if (chatCfg) {
-          enabledRef.current = Boolean(chatCfg.soundEnabled);
+          enabledRef.current = resolveDesktopSoundEnabled(chatCfg);
           if (chatCfg.soundType === "pop_chime" || chatCfg.soundType === "bubble_pop") {
             soundTypeRef.current = chatCfg.soundType;
           }
@@ -54,16 +78,43 @@ export const ChatSoundListener: React.FC<ChatSoundListenerProps> = ({ user }) =>
 
     const connectWs = () => {
       if (!active || !user.overlay_token) return;
+      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+        return;
+      }
       const wsBase = VPS_DOMAIN.replace(/^https:/, "wss:").replace(/^http:/, "ws:");
       ws = new WebSocket(`${wsBase}/ws?token=${encodeURIComponent(user.overlay_token)}`);
 
+      ws.onopen = () => {
+        lastActivityAt = Date.now();
+        stopHeartbeat();
+        // Keepalive ping tiap 20 detik & putus paksa jika tidak ada respons > 45 detik (zombie socket)
+        heartbeatTimer = setInterval(() => {
+          if (!ws || ws.readyState !== WebSocket.OPEN) return;
+          if (Date.now() - lastActivityAt > 45_000) {
+            try {
+              ws.close();
+            } catch {
+              // abaikan
+            }
+            return;
+          }
+          try {
+            ws.send(JSON.stringify({ type: "ping" }));
+          } catch {
+            // abaikan
+          }
+        }, 20_000);
+      };
+
       ws.onmessage = (evt) => {
+        lastActivityAt = Date.now();
         try {
           const msg = JSON.parse(evt.data);
+          if (msg.type === "pong") return;
 
           if (msg.type === "connected" && msg.configs?.chat?.settings && !localOverride) {
             const s = msg.configs.chat.settings;
-            enabledRef.current = Boolean(s.soundEnabled);
+            enabledRef.current = resolveDesktopSoundEnabled(s);
             if (s.soundType === "pop_chime" || s.soundType === "bubble_pop") {
               soundTypeRef.current = s.soundType;
             }
@@ -72,7 +123,7 @@ export const ChatSoundListener: React.FC<ChatSoundListenerProps> = ({ user }) =>
 
           if (msg.type === "config_update" && msg.overlay_key === "chat" && msg.settings) {
             localOverride = false;
-            enabledRef.current = Boolean(msg.settings.soundEnabled);
+            enabledRef.current = resolveDesktopSoundEnabled(msg.settings);
             if (
               msg.settings.soundType === "pop_chime" ||
               msg.settings.soundType === "bubble_pop"
@@ -96,19 +147,34 @@ export const ChatSoundListener: React.FC<ChatSoundListenerProps> = ({ user }) =>
       };
 
       ws.onerror = () => {
-        ws?.close();
+        try {
+          ws?.close();
+        } catch {
+          // abaikan
+        }
       };
 
       ws.onclose = () => {
-        if (active) retryTimer = setTimeout(connectWs, 1500);
+        stopHeartbeat();
+        scheduleReconnect();
       };
     };
+
+    const onOnline = () => {
+      if (!active) return;
+      if (!ws || (ws.readyState !== WebSocket.OPEN && ws.readyState !== WebSocket.CONNECTING)) {
+        connectWs();
+      }
+    };
+    window.addEventListener("online", onOnline);
 
     connectWs();
 
     return () => {
       active = false;
+      stopHeartbeat();
       window.removeEventListener("ditik:chat-sound-config", onLocalChange);
+      window.removeEventListener("online", onOnline);
       if (retryTimer) clearTimeout(retryTimer);
       if (ws) ws.close();
     };

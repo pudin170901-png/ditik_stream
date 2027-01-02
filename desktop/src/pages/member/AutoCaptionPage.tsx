@@ -10,6 +10,8 @@ interface AutoCaptionPageProps {
   onToast: (type: "success" | "error" | "info", text: string) => void;
 }
 
+const DEMO_CAPTION = "Halo semuanya selamat datang di live DiTik Stream";
+
 export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast }) => {
   const {
     templateId,
@@ -27,6 +29,10 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
 
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const isCapturing = listening || companionActive || micBrowserOpen;
+  const showingDemo = !liveCaption && !isCapturing;
+  const displayCaption = liveCaption || (showingDemo ? DEMO_CAPTION : "");
 
   const handleSave = async () => {
     setSaving(true);
@@ -166,6 +172,11 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                 Live Preview Auto Caption ({templateId})
               </span>
               <div className="flex items-center gap-2">
+                {showingDemo && (
+                  <span className="text-[11px] px-2 py-0.5 rounded font-semibold bg-indigo-500/15 text-indigo-300">
+                    Preview Demo
+                  </span>
+                )}
                 {companionActive && (
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                     ● Mic Chrome/Edge Sinkron
@@ -177,14 +188,14 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
 
             <div
               className={`flex-1 p-6 flex justify-center ${
-                !liveCaption
+                !displayCaption
                   ? "items-center"
                   : templateId === "template-3" || templateId === "template-7"
                   ? "items-start pt-10"
                   : "items-end pb-12"
               }`}
             >
-              {!liveCaption ? (
+              {!displayCaption ? (
                 <div className="text-center space-y-1.5 select-none">
                   <div className="text-xs font-bold text-slate-400">
                     Menunggu suara masuk...
@@ -195,7 +206,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                 </div>
               ) : templateId === "template-9" ? (
                 <div
-                  key={liveCaption}
+                  key={`${templateId}-${displayCaption}`}
                   className="animate-pop max-w-xl w-full flex justify-center items-center px-6 py-4 select-none"
                   style={{ perspective: "1000px" }}
                 >
@@ -207,7 +218,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                     }}
                   >
                     {(() => {
-                      const words = liveCaption
+                      const words = displayCaption
                         .split(/\s+/)
                         .filter(Boolean)
                         .slice(-4);
@@ -242,7 +253,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                 </div>
               ) : templateId === "template-8" ? (
                 <div
-                  key={liveCaption}
+                  key={`${templateId}-${displayCaption}`}
                   className="animate-pop relative max-w-xl w-full inline-flex flex-col items-center px-14 pt-8 pb-4 select-none"
                 >
                   {/* Lidah Api Kartun Kiri & Kanan */}
@@ -305,7 +316,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
 
                   {/* Teks 3D Puffy Gradasi Api Ceria */}
                   <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-1 text-center">
-                    {liveCaption
+                    {displayCaption
                       .split(/\s+/)
                       .filter(Boolean)
                       .slice(0, 5)
@@ -333,7 +344,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                 </div>
               ) : templateId === "template-7" ? (
                 <div
-                  key={liveCaption}
+                  key={`${templateId}-${displayCaption}`}
                   className="animate-pop relative max-w-xl w-full inline-flex flex-col items-center gap-2.5 px-10 py-4 select-none"
                   style={{ transform: "rotate(-1.5deg)" }}
                 >
@@ -373,7 +384,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
 
                   {/* Kata Demi Kata Die-Cut Glossy Vinyl */}
                   <div className="flex flex-wrap justify-center gap-2.5 text-center">
-                    {liveCaption
+                    {displayCaption
                       .split(/\s+/)
                       .filter(Boolean)
                       .slice(0, 5)
@@ -404,7 +415,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                 </div>
               ) : templateId === "template-6" ? (
                 <div
-                  key={liveCaption}
+                  key={`${templateId}-${displayCaption}`}
                   className="animate-pop relative max-w-xl w-full inline-flex flex-col items-center gap-1.5 px-14 py-7 select-none"
                   style={{ transform: "rotate(-3deg)" }}
                 >
@@ -506,7 +517,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
 
                   {/* Teks Komik 3D Halftone & Gradasi Api */}
                   <div className="relative z-10 flex flex-wrap justify-center gap-x-2.5 gap-y-1 text-center -skew-x-6">
-                    {liveCaption
+                    {displayCaption
                       .split(/\s+/)
                       .filter(Boolean)
                       .slice(0, 9)
@@ -554,7 +565,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                 </div>
               ) : templateId === "template-5" ? (
                 <div
-                  key={liveCaption}
+                  key={`${templateId}-${displayCaption}`}
                   className="animate-pop relative max-w-xl w-full flex flex-col items-center gap-2 px-10 py-3 select-none"
                 >
                   <span className="absolute left-2 top-2 text-lg">🔥</span>
@@ -572,7 +583,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                   </div>
 
                   <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-1 text-center">
-                    {liveCaption
+                    {displayCaption
                       .split(/\s+/)
                       .filter(Boolean)
                       .slice(0, 9)
@@ -610,7 +621,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                 </div>
               ) : templateId === "template-4" ? (
                 <div
-                  key={liveCaption}
+                  key={`${templateId}-${displayCaption}`}
                   className="animate-pop relative max-w-xl w-full p-5 rounded-2xl border-2 border-black shadow-2xl"
                   style={{
                     backgroundColor: "#0b0b0f",
@@ -635,7 +646,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                   </div>
 
                   <div className="flex flex-wrap justify-center gap-2 py-2">
-                    {liveCaption
+                    {displayCaption
                       .split(/\s+/)
                       .filter(Boolean)
                       .slice(0, 10)
@@ -676,7 +687,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                 </div>
               ) : templateId === "template-3" ? (
                 <div
-                  key={liveCaption}
+                  key={`${templateId}-${displayCaption}`}
                   className="animate-pop max-w-xl w-full text-center px-4 select-none"
                   style={{
                     transform: "perspective(700px) rotateX(-5deg)",
@@ -690,17 +701,17 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                         "0 1px 0 #38bdf8, 0 2px 0 #0284c7, 0 3px 0 #0369a1, 0 4px 0 #1e1b4b, 0 5px 0 #0f172a, 0 10px 20px rgba(0,0,0,0.75), 0 0 18px rgba(34,211,238,0.5)",
                     }}
                   >
-                    {liveCaption}
+                    {displayCaption}
                   </div>
                 </div>
               ) : templateId === "template-1" ? (
                 <div className="max-w-xl w-full px-6 py-4 rounded-2xl bg-slate-950/85 border border-cyan-400/45 shadow-2xl text-center">
                   <div
                     className={`text-lg font-extrabold leading-snug ${
-                      isFinal ? "text-white" : "text-cyan-200"
+                      isFinal || showingDemo ? "text-white" : "text-cyan-200"
                     }`}
                   >
-                    {liveCaption}
+                    {displayCaption}
                   </div>
                 </div>
               ) : (
@@ -709,7 +720,7 @@ export const AutoCaptionPage: React.FC<AutoCaptionPageProps> = ({ user, onToast 
                     LIVE CAPTION
                   </span>
                   <span className="text-base font-extrabold text-white align-middle">
-                    {liveCaption}
+                    {displayCaption}
                   </span>
                 </div>
               )}

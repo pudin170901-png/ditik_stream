@@ -769,7 +769,7 @@ dependencies = [
 
 [[package]]
 name = "ditik-desktop"
-version = "1.0.6"
+version = "1.0.8"
 dependencies = [
  "hex",
  "serde",
@@ -780,6 +780,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-process",
  "tauri-plugin-updater",
+ "windows",
 ]
 
 [[package]]

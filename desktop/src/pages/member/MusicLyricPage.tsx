@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Copy, Check, Play, Save, Sparkles, FileText, Music } from "lucide-react";
+import { Copy, Check, Play, Save, Sparkles, FileText, Music, Globe } from "lucide-react";
 import { api, buildOverlayUrl } from "../../services/api";
 import type { AuthUser } from "../../types";
 import { MUSIC_LYRIC_TEMPLATES } from "../../utils/overlayRegistry";
@@ -24,6 +24,13 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
     playbackPositionMs,
     lyricOffsetMs,
     setLyricOffsetMs,
+    lyricSource,
+    setLyricSource,
+    globalTrack,
+    globalIsPlaying,
+    globalLyricLines,
+    globalLyricSynced,
+    globalPlaybackPositionMs,
   } = useMusicPlayer();
   const [templateId, setTemplateId] = useState("template-1");
   const [saving, setSaving] = useState(false);
@@ -45,12 +52,18 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
       .catch(() => {});
   }, []);
 
-  // Matikan mode demo otomatis saat lagu asli mulai diputar dari Music Request
+  const activeIsPlaying = lyricSource === "global" ? globalIsPlaying : isPlaying;
+  const activeLyricLines = lyricSource === "global" ? globalLyricLines : lyricLines;
+  const activeLyricSynced = lyricSource === "global" ? globalLyricSynced : lyricSynced;
+  const activePlaybackPositionMs =
+    lyricSource === "global" ? globalPlaybackPositionMs : playbackPositionMs;
+
+  // Matikan mode demo otomatis saat lagu asli mulai diputar dari sumber aktif
   useEffect(() => {
-    if (isPlaying && lyricLines.length > 0) {
+    if (activeIsPlaying && activeLyricLines.length > 0) {
       setDemoMode(false);
     }
-  }, [isPlaying, lyricLines]);
+  }, [activeIsPlaying, activeLyricLines]);
 
   // Auto-hilang setelah 1 kali tampil pada mode Demo (Tes Lirik)
   useEffect(() => {
@@ -62,8 +75,10 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
     return () => clearTimeout(hideTimer);
   }, [demoMode, demoStartedAt]);
 
-  const effectiveLines = demoMode ? DEMO_LYRICS : lyricLines;
-  const effectivePosMs = demoMode ? demoPositionMs : playbackPositionMs;
+  const hasLiveMusic = activeIsPlaying && activeLyricLines.length > 0;
+  const showingDemoPreview = demoMode || !hasLiveMusic;
+  const effectiveLines = showingDemoPreview ? DEMO_LYRICS : activeLyricLines;
+  const effectivePosMs = showingDemoPreview ? demoPositionMs : activePlaybackPositionMs;
 
   // Hitung indeks baris aktif secara akurat (tetap -1 saat intro sebelum vokal masuk)
   let activeIdx = -1;
@@ -85,6 +100,7 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
     try {
       await api.saveOverlayConfig("music_lyric", templateId, {
         offsetMs: lyricOffsetMs,
+        source: lyricSource,
       });
       onToast("success", "Template & timing Music Lyric disimpan & langsung aktif di OBS!");
     } catch (err) {
@@ -181,18 +197,81 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
           </div>
 
           <div className="p-3.5 rounded-2xl bg-[#0c1220] border border-slate-800 space-y-3">
+            {/* Pilihan Sumber Overlay: Sinkron 2 arah dengan Music Request */}
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Sumber Overlay (Sinkron Music Request)
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setLyricSource("music_request")}
+                  className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border text-[11px] font-bold transition ${
+                    lyricSource === "music_request"
+                      ? "bg-cyan-500/15 border-cyan-400/60 text-cyan-200"
+                      : "bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
+                  }`}
+                >
+                  <Music className="w-3.5 h-3.5 shrink-0" />
+                  <span>Request Komentar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLyricSource("global")}
+                  className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border text-[11px] font-bold transition ${
+                    lyricSource === "global"
+                      ? "bg-emerald-500/15 border-emerald-400/60 text-emerald-200"
+                      : "bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
+                  }`}
+                >
+                  <Globe className="w-3.5 h-3.5 shrink-0" />
+                  <span>Global (Browser)</span>
+                </button>
+              </div>
+            </div>
+
             <div className="flex items-center justify-between text-xs px-3 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
               <span className="inline-flex items-center gap-2 text-slate-400 font-semibold">
-                <Music className="w-3.5 h-3.5 text-cyan-400" />
-                Sinkron Music Request
+                {lyricSource === "global" ? (
+                  <>
+                    <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                    Global Media (Windows)
+                  </>
+                ) : (
+                  <>
+                    <Music className="w-3.5 h-3.5 text-cyan-400" />
+                    Sinkron Music Request
+                  </>
+                )}
               </span>
-              <span
-                className={`text-[11px] font-bold truncate max-w-[180px] ${
-                  isPlaying ? "text-emerald-300" : "text-slate-400"
-                }`}
-              >
-                {isPlaying && currentTrack ? currentTrack.title : "Menunggu lagu diputar"}
-              </span>
+              {lyricSource === "global" ? (
+                <span
+                  className={`text-[11px] font-bold truncate max-w-[180px] ${
+                    globalTrack
+                      ? globalIsPlaying
+                        ? "text-emerald-300"
+                        : "text-amber-300"
+                      : "text-slate-400"
+                  }`}
+                  title={
+                    globalTrack
+                      ? `${globalTrack.title}${globalTrack.artist ? ` - ${globalTrack.artist}` : ""} (${globalTrack.appName})`
+                      : undefined
+                  }
+                >
+                  {globalTrack
+                    ? `${globalTrack.title} • ${globalTrack.appName}`
+                    : "Putar musik di Chrome / Spotify"}
+                </span>
+              ) : (
+                <span
+                  className={`text-[11px] font-bold truncate max-w-[180px] ${
+                    isPlaying ? "text-emerald-300" : "text-slate-400"
+                  }`}
+                >
+                  {isPlaying && currentTrack ? currentTrack.title : "Menunggu lagu diputar"}
+                </span>
+              )}
             </div>
 
             {/* Pengaturan Fine-Tune Sinkronisasi Vokal */}
@@ -280,20 +359,20 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
                 className={`text-[11px] px-2 py-0.5 rounded font-semibold ${
                   demoMode
                     ? "bg-indigo-500/15 text-indigo-300"
-                    : isPlaying && effectiveLines.length > 0
+                    : hasLiveMusic
                       ? "bg-emerald-500/15 text-emerald-300"
-                      : "bg-slate-800 text-slate-400"
+                      : "bg-indigo-500/15 text-indigo-300"
                 }`}
               >
                 {demoMode
                   ? "Mode Demo"
-                  : isPlaying
-                    ? lyricSynced
-                      ? "Lirik Sinkron Real-Time"
-                      : effectiveLines.length > 0
-                        ? "Lirik Berjalan"
-                        : "Lirik Tidak Tersedia"
-                    : "Menunggu Lagu"}
+                  : hasLiveMusic
+                    ? activeLyricSynced
+                      ? lyricSource === "global"
+                        ? "Global Sinkron Real-Time"
+                        : "Lirik Sinkron Real-Time"
+                      : "Lirik Berjalan"
+                    : "Preview Demo"}
               </span>
             </div>
 
@@ -309,6 +388,98 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
                     Putar lagu di menu <b>Music Request</b> atau klik tombol <b>Tes Lirik</b> untuk melihat animasi.
                   </div>
                 </div>
+              ) : templateId === "template-6" ? (
+                (() => {
+                  const words = activeLine.text.trim().split(/\s+/).filter(Boolean);
+                  const previewNextText = showingDemoPreview
+                    ? "Sampai fajar menyapa dengan hangat yang sama"
+                    : nextLine?.text || "";
+                  return (
+                    <div
+                      key={`${templateId}-${activeIdx}-${activeLine.text}-${demoStartedAt}`}
+                      style={{
+                        width: "530px",
+                        maxWidth: "100%",
+                        padding: "10px 16px",
+                        textAlign: "center",
+                        background: "transparent",
+                        color: "#F3E5AB",
+                      }}
+                    >
+                      <style>{`
+                        .ml-preview-drift-word {
+                          display: inline-block;
+                          opacity: 0;
+                          animation: mlPreviewWordDrift 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                        }
+                        .ml-preview-drift-bar {
+                          width: 160px;
+                          height: 1px;
+                          background: linear-gradient(90deg, transparent, #F3E5AB, transparent);
+                          margin: 10px auto 7px;
+                          transform-origin: center;
+                          animation: mlPreviewBarGrow 2.96s ease-out forwards;
+                        }
+                        @keyframes mlPreviewWordDrift {
+                          0% {
+                            opacity: 0;
+                            transform: translateY(10px) translateX(-4px);
+                            filter: blur(4px);
+                          }
+                          100% {
+                            opacity: 1;
+                            transform: translateY(0) translateX(0);
+                            filter: blur(0);
+                          }
+                        }
+                        @keyframes mlPreviewBarGrow {
+                          0% { opacity: 0.15; transform: scaleX(0); }
+                          100% { opacity: 1; transform: scaleX(1); }
+                        }
+                      `}</style>
+                      <div
+                        style={{
+                          fontFamily: "Georgia, 'Times New Roman', serif",
+                          fontSize: "21px",
+                          fontWeight: 600,
+                          lineHeight: 1.42,
+                          color: "#F3E5AB",
+                          textShadow:
+                            "0 3px 16px rgba(0, 0, 0, 0.95), 0 0 2px rgba(29, 32, 36, 0.95)",
+                          display: "flex",
+                          flexWrap: "wrap",
+                          justifyContent: "center",
+                          columnGap: "0.34em",
+                          rowGap: "0.1em",
+                        }}
+                      >
+                        {words.map((word, idx) => (
+                          <span
+                            key={`${word}-${idx}`}
+                            className="ml-preview-drift-word"
+                            style={{ animationDelay: `${(idx * 0.24).toFixed(3)}s` }}
+                          >
+                            {word}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="ml-preview-drift-bar" />
+                      {previewNextText && (
+                        <div
+                          style={{
+                            fontSize: "10.5px",
+                            letterSpacing: "0.22em",
+                            textTransform: "uppercase",
+                            color: "rgba(243, 229, 171, 0.56)",
+                            textShadow: "0 2px 10px rgba(0, 0, 0, 0.95)",
+                          }}
+                        >
+                          {previewNextText}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()
               ) : templateId === "template-3" ? (
                 (() => {
                   const words = activeLine.text.trim().split(/\s+/).filter(Boolean);
@@ -324,7 +495,7 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
                     "0 3px 0 #000000, 0 7px 18px rgba(0, 0, 0, 0.95), 0 2px 5px rgba(0, 0, 0, 0.9)";
                   return (
                     <div
-                      key={`${activeIdx}-${activeLine.text}`}
+                      key={`${templateId}-${activeIdx}-${activeLine.text}-${demoStartedAt}`}
                       className="animate-pop relative inline-flex flex-col items-stretch gap-1 uppercase select-none px-6 py-4 max-w-full"
                       style={{ textShadow: blackShadow }}
                     >
@@ -389,7 +560,7 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
                   const partB = words.slice(mid).join(" ");
                   return (
                     <div
-                      key={`${activeIdx}-${activeLine.text}`}
+                      key={`${templateId}-${activeIdx}-${activeLine.text}-${demoStartedAt}`}
                       className="w-full max-w-xl flex flex-col items-center gap-2.5 select-none"
                       style={{ perspective: "1000px" }}
                     >
@@ -416,7 +587,7 @@ export const MusicLyricPage: React.FC<MusicLyricPageProps> = ({ user, onToast })
               ) : (
                 <>
                   <div
-                    key={`${activeIdx}-${activeLine.text}`}
+                    key={`${templateId}-${activeIdx}-${activeLine.text}-${demoStartedAt}`}
                     className="animate-pop text-2xl font-black text-white leading-snug max-w-xl"
                     style={{
                       textShadow:

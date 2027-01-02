@@ -1,8 +1,152 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { api, VPS_DOMAIN } from "../services/api";
 import type { AuthUser } from "../types";
 
 export type MusicRequestFormat = "title_artist" | "artist_title";
+export type MusicLyricSource = "music_request" | "global";
+
+export interface GlobalMediaTrack {
+  title: string;
+  artist: string;
+  appName: string;
+}
+
+interface GlobalMediaInfoPayload {
+  active: boolean;
+  playing: boolean;
+  title: string;
+  artist: string;
+  app_id: string;
+  position_ms: number;
+  duration_ms: number;
+  raw_position_ms: number;
+  last_updated_ms: number;
+}
+
+function formatMediaAppName(appId: string): string {
+  const lower = String(appId || "").toLowerCase();
+  if (lower.includes("chrome")) return "Google Chrome";
+  if (lower.includes("msedge") || lower.includes("edge")) return "Microsoft Edge";
+  if (lower.includes("spotify")) return "Spotify";
+  if (lower.includes("firefox")) return "Firefox";
+  if (lower.includes("brave")) return "Brave";
+  if (lower.includes("opera")) return "Opera";
+  if (lower.includes("vlc")) return "VLC";
+  if (lower.includes("applemusic") || lower.includes("itunes")) return "Apple Music";
+  if (lower.includes("zune")) return "Media Player";
+  const cleaned = String(appId || "")
+    .replace(/\.exe$/i, "")
+    .split(/[\\!/]/)
+    .pop();
+  return cleaned ? cleaned.trim() : "Media Windows";
+}
+
+function normalizeGlobalTrack(rawTitle: string, rawArtist: string): { title: string; artist: string } {
+  let title = String(rawTitle || "")
+    .replace(/\s*[-|•·]\s*YouTube(?:\s+Music)?\s*$/i, "")
+    .replace(/\([^)]*(official|video|lyric|lirik|audio|mv|hd|4k|visualizer|music\s*video|clip|explicit|remaster(?:ed)?)[^)]*\)/gi, " ")
+    .replace(/\[[^\]]*(official|video|lyric|lirik|audio|mv|hd|4k|visualizer|music\s*video|clip|explicit|remaster(?:ed)?)[^\]]*\]/gi, " ")
+    .replace(/\|.*$/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  let artist = String(rawArtist || "")
+    .replace(/\s*[-|•·]\s*Topic\s*$/i, "")
+    .replace(/\b(official|vevo|youtube\s*music|channel)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // Jika judul berbentuk "Artis - Judul" (umum di YouTube/Chrome)
+  const sepMatch = title.match(/^(.{2,60}?)\s+[–—-]\s+(.{2,100})$/);
+  if (sepMatch) {
+    const left = sepMatch[1].trim();
+    const right = sepMatch[2].trim();
+    const artistLower = artist.toLowerCase();
+    const looksGenericArtist =
+      !artist ||
+      artistLower.includes("youtube") ||
+      artistLower.includes("chrome") ||
+      artistLower.includes("vevo") ||
+      artistLower === "unknown artist" ||
+      right.toLowerCase().includes(artistLower) ||
+      !title.toLowerCase().includes(artistLower);
+
+    if (looksGenericArtist) {
+      artist = left;
+      title = right;
+    }
+  }
+
+  return {
+    title: title || String(rawTitle || "").trim(),
+    artist,
+  };
+}
+
+function truncateText(value: string, maxLen: number): string {
+  const clean = value.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, Math.max(1, maxLen - 1)).trim();
+  const lastSpace = sliced.lastIndexOf(" ");
+  const cut = lastSpace >= Math.floor(maxLen * 0.55) ? sliced.slice(0, lastSpace) : sliced;
+  return `${cut.replace(/[\s,–—-]+$/, "")}…`;
+}
+
+/**
+ * Merapikan & meringkas judul lagu serta nama artis agar tampilan overlay
+ * tidak kepanjangan (buang kurung/braket/feat/channel/duplikasi artis).
+ */
+export function formatCompactMusicTrack(
+  rawTitle: string,
+  rawArtist: string
+): { title: string; artist: string } {
+  let title = String(rawTitle || "")
+    .replace(/\s*[-|•·]\s*YouTube(?:\s+Music)?\s*$/i, "")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/【[^】]*】/g, " ")
+    .replace(/\s*(?:\||\/\/).*/g, " ")
+    .replace(/\s+(?:feat|ft|prod)\.?\s+[^–—-]+$/i, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  let artist = String(rawArtist || "")
+    .replace(/\s*[-|•·]\s*Topic\s*$/i, "")
+    .replace(/\b(official|vevo|youtube\s*music|youtube|channel)\b/gi, " ")
+    .replace(/\s*(?:\||\/\/).*/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (artist.toLowerCase() === "unknown artist") {
+    artist = "";
+  }
+
+  // Jika judul masih berbentuk "A - B", buang duplikasi artis atau pisahkan otomatis
+  const sepMatch = title.match(/^(.{2,60}?)\s+[–—-]\s+(.{2,100})$/);
+  if (sepMatch) {
+    const left = sepMatch[1].trim();
+    const right = sepMatch[2].trim();
+    const leftL = left.toLowerCase();
+    const rightL = right.toLowerCase();
+    const artistL = artist.toLowerCase();
+
+    if (!artist) {
+      artist = left;
+      title = right;
+    } else if (leftL === artistL || leftL.includes(artistL) || artistL.includes(leftL)) {
+      title = right;
+    } else if (rightL === artistL || rightL.includes(artistL) || artistL.includes(rightL)) {
+      title = left;
+    }
+  }
+
+  const fallbackTitle = String(rawTitle || "").trim() || "Judul Lagu";
+  return {
+    title: truncateText(title || fallbackTitle, 34),
+    artist: artist ? truncateText(artist, 26) : "",
+  };
+}
 
 export interface LyricLine {
   timeMs: number;
@@ -55,6 +199,20 @@ declare global {
   }
 }
 
+const SOURCE_STORAGE_KEY = "ditik:music_source";
+
+function readInitialLyricSource(): MusicLyricSource {
+  try {
+    const saved = window.localStorage.getItem(SOURCE_STORAGE_KEY);
+    if (saved === "global" || saved === "music_request") {
+      return saved;
+    }
+  } catch {
+    // abaikan
+  }
+  return "music_request";
+}
+
 export const DEMO_TRACKS: Omit<MusicTrackItem, "id">[] = [
   { title: "Sial", artist: "Mahalini", requester: "Nadia Pratama", videoId: "fWNaR-rxAic" },
   { title: "Komang", artist: "Raim Laode", requester: "Rizky_ID", videoId: "2Vv-BfVoq4g" },
@@ -86,6 +244,13 @@ interface MusicPlayerContextValue {
   playbackPositionMs: number;
   lyricOffsetMs: number;
   setLyricOffsetMs: (v: number) => void;
+  lyricSource: MusicLyricSource;
+  setLyricSource: (v: MusicLyricSource) => void;
+  globalTrack: GlobalMediaTrack | null;
+  globalIsPlaying: boolean;
+  globalLyricLines: LyricLine[];
+  globalLyricSynced: boolean;
+  globalPlaybackPositionMs: number;
   enqueueOrPlay: (track: Omit<MusicTrackItem, "id">) => "playing" | "queued";
   skipTrack: () => boolean;
   removeFromQueue: (id: string) => void;
@@ -96,7 +261,8 @@ interface MusicPlayerContextValue {
     nextVol?: number,
     nextCommands?: string,
     nextMaxMin?: number,
-    nextFormat?: MusicRequestFormat
+    nextFormat?: MusicRequestFormat,
+    nextSource?: MusicLyricSource
   ) => Promise<void>;
 }
 
@@ -121,9 +287,22 @@ export const MusicPlayerProvider: React.FC<{
   const [lyricSynced, setLyricSynced] = useState(false);
   const [playbackPositionMs, setPlaybackPositionMs] = useState<number>(0);
   const [lyricOffsetMs, setLyricOffsetMsState] = useState<number>(0);
+  const [lyricSource, setLyricSourceState] = useState<MusicLyricSource>(readInitialLyricSource);
+  const [globalTrack, setGlobalTrack] = useState<GlobalMediaTrack | null>(null);
+  const [globalIsPlaying, setGlobalIsPlaying] = useState<boolean>(false);
+  const [globalLyricLines, setGlobalLyricLines] = useState<LyricLine[]>([]);
+  const [globalLyricSynced, setGlobalLyricSynced] = useState<boolean>(false);
+  const [globalPlaybackPositionMs, setGlobalPlaybackPositionMs] = useState<number>(0);
 
   const wsRef = useRef<WebSocket | null>(null);
   const lyricOffsetRef = useRef<number>(0);
+  const lyricSourceRef = useRef<MusicLyricSource>(readInitialLyricSource());
+  const globalTrackKeyRef = useRef<string>("");
+  const globalPlayingRef = useRef<boolean>(false);
+  const globalDurationRef = useRef<number>(0);
+  const globalAnchorPosRef = useRef<number>(0);
+  const globalAnchorAtRef = useRef<number>(0);
+  const globalPendingSyncRef = useRef<boolean>(false);
   const awaitingNewTrackStartRef = useRef<boolean>(false);
   const pendingLyricTrackRef = useRef<MusicTrackItem | null>(null);
   const playerHostRef = useRef<HTMLDivElement | null>(null);
@@ -134,6 +313,7 @@ export const MusicPlayerProvider: React.FC<{
   const volumeRef = useRef(75);
   const enabledRef = useRef(false);
   const templateIdRef = useRef("template-1");
+  const requestFormatRef = useRef<MusicRequestFormat>("title_artist");
   const maxDurationRef = useRef(0);
   const isPlayingRef = useRef(false);
   const queueRef = useRef<MusicTrackItem[]>([]);
@@ -157,6 +337,10 @@ export const MusicPlayerProvider: React.FC<{
   useEffect(() => {
     templateIdRef.current = templateId;
   }, [templateId]);
+
+  useEffect(() => {
+    requestFormatRef.current = requestFormat;
+  }, [requestFormat]);
 
   useEffect(() => {
     maxDurationRef.current = maxDurationMinutes;
@@ -183,6 +367,64 @@ export const MusicPlayerProvider: React.FC<{
     lyricOffsetRef.current = clamped;
   };
 
+  const setLyricSource = (nextSource: MusicLyricSource) => {
+    if (lyricSourceRef.current === nextSource) return;
+    lyricSourceRef.current = nextSource;
+    setLyricSourceState(nextSource);
+    try {
+      window.localStorage.setItem(SOURCE_STORAGE_KEY, nextSource);
+    } catch {
+      // abaikan
+    }
+
+    // Reset cache global agar langsung sync ulang saat kembali ke mode global
+    globalTrackKeyRef.current = "";
+    globalPlayingRef.current = false;
+    globalAnchorPosRef.current = 0;
+    globalAnchorAtRef.current = 0;
+    globalDurationRef.current = 0;
+    globalPendingSyncRef.current = false;
+    setGlobalTrack(null);
+    setGlobalIsPlaying(false);
+    setGlobalLyricLines([]);
+    setGlobalLyricSynced(false);
+    setGlobalPlaybackPositionMs(0);
+
+    // Saat kembali ke mode Request Komentar, jika ada lagu aktif langsung sinkronkan kembali kedua overlay
+    if (nextSource === "music_request") {
+      if (isPlayingRef.current && currentTrack) {
+        pendingLyricTrackRef.current = currentTrack;
+        const compact = formatCompactMusicTrack(currentTrack.title, currentTrack.artist);
+        api
+          .triggerOverlayTest("music_request", templateIdRef.current, {
+            title: compact.title,
+            artist: compact.artist || currentTrack.artist,
+            requester: currentTrack.requester,
+            videoId: currentTrack.videoId,
+            requestFormat: requestFormatRef.current,
+            nowPlaying: true,
+          })
+          .catch(() => {});
+      } else {
+        api
+          .triggerOverlayTest("music_request", templateIdRef.current, {
+            clear: true,
+            nowPlaying: true,
+          })
+          .catch(() => {});
+        api.syncMusicLyrics({ clear: true }).catch(() => {});
+      }
+    } else {
+      api
+        .triggerOverlayTest("music_request", templateIdRef.current, {
+          clear: true,
+          nowPlaying: true,
+        })
+        .catch(() => {});
+      api.syncMusicLyrics({ clear: true }).catch(() => {});
+    }
+  };
+
   // Kirim posisi waktu audio vokal YouTube secara real-time ke Preview & OBS Overlay
   useEffect(() => {
     if (!isPlaying) {
@@ -205,6 +447,9 @@ export const MusicPlayerProvider: React.FC<{
         const posMs = Math.max(0, Math.round(sec * 1000) + lyricOffsetRef.current);
         setPlaybackPositionMs(posMs);
 
+        // Hanya kirim sinkronisasi lirik ke OBS jika sumber lirik sedang diset ke "music_request"
+        if (lyricSourceRef.current !== "music_request") return;
+
         // Begitu YouTube mulai memutar lagu baru, ambil durasi aslinya agar pencocokan LRCLIB presisi
         if (pendingLyricTrackRef.current) {
           const trackToSync = pendingLyricTrackRef.current;
@@ -219,10 +464,12 @@ export const MusicPlayerProvider: React.FC<{
               position_ms: posMs,
             })
             .then((res) => {
+              if (lyricSourceRef.current !== "music_request") return;
               setLyricLines(Array.isArray(res.lines) ? res.lines : []);
               setLyricSynced(Boolean(res.synced));
             })
             .catch(() => {
+              if (lyricSourceRef.current !== "music_request") return;
               setLyricLines([]);
               setLyricSynced(false);
             });
@@ -247,6 +494,185 @@ export const MusicPlayerProvider: React.FC<{
     return () => clearInterval(syncTimer);
   }, [isPlaying]);
 
+  // Mode Global: deteksi otomatis musik dari Chrome / Edge / Spotify / Media Windows via SMTC
+  useEffect(() => {
+    if (lyricSource !== "global") return;
+
+    let active = true;
+    let pollInFlight = false;
+    let tickCount = 0;
+
+    const getEstimatedRawPos = () => {
+      const base = globalAnchorPosRef.current;
+      const elapsed =
+        globalPlayingRef.current && globalAnchorAtRef.current > 0
+          ? Math.max(0, Date.now() - globalAnchorAtRef.current)
+          : 0;
+      const next = base + elapsed;
+      const dur = globalDurationRef.current;
+      return dur > 0 ? Math.min(dur, next) : next;
+    };
+
+    const pollSession = async () => {
+      if (!active || pollInFlight || lyricSourceRef.current !== "global") return;
+      pollInFlight = true;
+      try {
+        const info = await invoke<GlobalMediaInfoPayload | null>("get_global_media_session");
+        if (!active || lyricSourceRef.current !== "global") return;
+
+        if (!info || !info.active || !info.title.trim()) {
+          if (globalTrackKeyRef.current) {
+            globalTrackKeyRef.current = "";
+            globalPlayingRef.current = false;
+            globalAnchorPosRef.current = 0;
+            globalAnchorAtRef.current = 0;
+            globalDurationRef.current = 0;
+            globalPendingSyncRef.current = false;
+            setGlobalTrack(null);
+            setGlobalIsPlaying(false);
+            setGlobalLyricLines([]);
+            setGlobalLyricSynced(false);
+            setGlobalPlaybackPositionMs(0);
+            api
+              .triggerOverlayTest("music_request", templateIdRef.current, {
+                clear: true,
+                nowPlaying: true,
+              })
+              .catch(() => {});
+            api.syncMusicLyrics({ clear: true }).catch(() => {});
+          }
+          return;
+        }
+
+        const key = `${info.title.trim()}::${info.artist.trim()}`;
+        const serverPosMs = Math.max(0, Number(info.position_ms || 0));
+        const durMs = Math.max(0, Number(info.duration_ms || 0));
+        const now = Date.now();
+        const prevPlaying = globalPlayingRef.current;
+
+        if (key !== globalTrackKeyRef.current) {
+          globalTrackKeyRef.current = key;
+          globalPlayingRef.current = Boolean(info.playing);
+          globalDurationRef.current = durMs;
+          globalAnchorPosRef.current = serverPosMs;
+          globalAnchorAtRef.current = now;
+
+          const parsed = normalizeGlobalTrack(info.title, info.artist);
+          const appName = formatMediaAppName(info.app_id);
+          const compact = formatCompactMusicTrack(parsed.title, parsed.artist);
+
+          setGlobalTrack({ title: compact.title, artist: compact.artist, appName });
+          setGlobalIsPlaying(Boolean(info.playing));
+          setGlobalLyricLines([]);
+          setGlobalLyricSynced(false);
+          setGlobalPlaybackPositionMs(Math.max(0, serverPosMs + lyricOffsetRef.current));
+
+          api
+            .triggerOverlayTest("music_request", templateIdRef.current, {
+              title: compact.title,
+              artist: compact.artist || appName,
+              requester: appName,
+              requestFormat: requestFormatRef.current,
+              isGlobal: true,
+              nowPlaying: true,
+            })
+            .catch(() => {});
+
+          const syncKey = key;
+          globalPendingSyncRef.current = true;
+          api
+            .syncMusicLyrics({
+              title: parsed.title,
+              artist: parsed.artist,
+              started_at: now - Math.max(0, serverPosMs + lyricOffsetRef.current),
+              duration_sec: durMs > 0 ? Math.round(durMs / 1000) : 0,
+              position_ms: Math.max(0, serverPosMs + lyricOffsetRef.current),
+            })
+            .then((res) => {
+              if (!active || lyricSourceRef.current !== "global" || globalTrackKeyRef.current !== syncKey) {
+                return;
+              }
+              globalPendingSyncRef.current = false;
+              setGlobalLyricLines(Array.isArray(res.lines) ? res.lines : []);
+              setGlobalLyricSynced(Boolean(res.synced));
+            })
+            .catch(() => {
+              if (!active || lyricSourceRef.current !== "global" || globalTrackKeyRef.current !== syncKey) {
+                return;
+              }
+              globalPendingSyncRef.current = false;
+              setGlobalLyricLines([]);
+              setGlobalLyricSynced(false);
+            });
+          return;
+        }
+
+        // Lagu sama: perbarui durasi, status play/pause, & re-anchor bila user melakukan seek (> 1.5s)
+        globalDurationRef.current = durMs;
+        const estimated = getEstimatedRawPos();
+        const drift = Math.abs(serverPosMs - estimated);
+
+        if (prevPlaying !== Boolean(info.playing) || drift > 1500) {
+          globalPlayingRef.current = Boolean(info.playing);
+          globalAnchorPosRef.current = serverPosMs;
+          globalAnchorAtRef.current = now;
+          setGlobalIsPlaying(Boolean(info.playing));
+
+          const adjustedPos = Math.max(0, serverPosMs + lyricOffsetRef.current);
+          setGlobalPlaybackPositionMs(adjustedPos);
+
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(
+              JSON.stringify({
+                type: "lyric_time",
+                positionMs: adjustedPos,
+                playing: Boolean(info.playing),
+              })
+            );
+          }
+        }
+      } catch {
+        // Aman di mode web non-Tauri atau jika SMTC tidak tersedia
+      } finally {
+        pollInFlight = false;
+      }
+    };
+
+    void pollSession();
+    const pollTimer = setInterval(() => {
+      void pollSession();
+    }, 700);
+
+    const interpTimer = setInterval(() => {
+      if (!active || lyricSourceRef.current !== "global" || !globalTrackKeyRef.current) return;
+      if (!globalPlayingRef.current) return;
+      const adjustedPos = Math.max(0, Math.round(getEstimatedRawPos()) + lyricOffsetRef.current);
+      setGlobalPlaybackPositionMs(adjustedPos);
+
+      tickCount += 1;
+      if (
+        !globalPendingSyncRef.current &&
+        tickCount % 3 === 1 &&
+        wsRef.current &&
+        wsRef.current.readyState === WebSocket.OPEN
+      ) {
+        wsRef.current.send(
+          JSON.stringify({
+            type: "lyric_time",
+            positionMs: adjustedPos,
+            playing: true,
+          })
+        );
+      }
+    }, 200);
+
+    return () => {
+      active = false;
+      clearInterval(pollTimer);
+      clearInterval(interpTimer);
+    };
+  }, [lyricSource]);
+
   const broadcastNowPlayingToObs = (track: MusicTrackItem | null) => {
     if (!track) {
       pendingLyricTrackRef.current = null;
@@ -254,13 +680,15 @@ export const MusicPlayerProvider: React.FC<{
       setLyricStartedAt(0);
       setLyricSynced(false);
       setPlaybackPositionMs(0);
-      api
-        .triggerOverlayTest("music_request", templateIdRef.current, {
-          clear: true,
-          nowPlaying: true,
-        })
-        .catch(() => {});
-      api.syncMusicLyrics({ clear: true }).catch(() => {});
+      if (lyricSourceRef.current === "music_request") {
+        api
+          .triggerOverlayTest("music_request", templateIdRef.current, {
+            clear: true,
+            nowPlaying: true,
+          })
+          .catch(() => {});
+        api.syncMusicLyrics({ clear: true }).catch(() => {});
+      }
       return;
     }
     const startedAt = Date.now();
@@ -268,17 +696,21 @@ export const MusicPlayerProvider: React.FC<{
     setLyricSynced(false);
     setLyricStartedAt(startedAt);
     setPlaybackPositionMs(0);
-    // Tandai agar sinkronisasi lirik dipicu tepat saat YouTube mulai memutar & durasi video terbaca
-    pendingLyricTrackRef.current = track;
-    api
-      .triggerOverlayTest("music_request", templateIdRef.current, {
-        title: track.title,
-        artist: track.artist,
-        requester: track.requester,
-        videoId: track.videoId,
-        nowPlaying: true,
-      })
-      .catch(() => {});
+    // Tandai agar sinkronisasi lirik & overlay dipicu hanya saat mode Request Komentar aktif
+    if (lyricSourceRef.current === "music_request") {
+      pendingLyricTrackRef.current = track;
+      const compact = formatCompactMusicTrack(track.title, track.artist);
+      api
+        .triggerOverlayTest("music_request", templateIdRef.current, {
+          title: compact.title,
+          artist: compact.artist || track.artist,
+          requester: track.requester,
+          videoId: track.videoId,
+          requestFormat: requestFormatRef.current,
+          nowPlaying: true,
+        })
+        .catch(() => {});
+    }
   };
 
   const startMaxDurationTimer = () => {
@@ -499,8 +931,14 @@ export const MusicPlayerProvider: React.FC<{
     nextVol: number = volume,
     nextCommands: string = commands,
     nextMaxMin: number = maxDurationMinutes,
-    nextFormat: MusicRequestFormat = requestFormat
+    nextFormat: MusicRequestFormat = requestFormat,
+    nextSource: MusicLyricSource = lyricSourceRef.current
   ) => {
+    try {
+      window.localStorage.setItem(SOURCE_STORAGE_KEY, nextSource);
+    } catch {
+      // abaikan
+    }
     try {
       await api.saveOverlayConfig("music_request", nextTemplate, {
         enabled: nextEnabled,
@@ -508,6 +946,7 @@ export const MusicPlayerProvider: React.FC<{
         commands: nextCommands.trim() || "!play",
         maxDurationMinutes: nextMaxMin,
         requestFormat: nextFormat,
+        source: nextSource,
       });
     } catch {
       // Abaikan jika offline saat preview
@@ -558,6 +997,27 @@ export const MusicPlayerProvider: React.FC<{
         if (lyricCfg && typeof lyricCfg.settings?.offsetMs === "number") {
           setLyricOffsetMs(lyricCfg.settings.offsetMs);
         }
+
+        // Jika localStorage belum pernah diset, ikuti source tersimpan dari config VPS
+        let hasStoredSource = false;
+        try {
+          const s = window.localStorage.getItem(SOURCE_STORAGE_KEY);
+          hasStoredSource = s === "global" || s === "music_request";
+        } catch {
+          hasStoredSource = false;
+        }
+        if (!hasStoredSource) {
+          const serverSource = cfg?.settings?.source ?? lyricCfg?.settings?.source;
+          if (serverSource === "global" || serverSource === "music_request") {
+            lyricSourceRef.current = serverSource;
+            setLyricSourceState(serverSource);
+            try {
+              window.localStorage.setItem(SOURCE_STORAGE_KEY, serverSource);
+            } catch {
+              // abaikan
+            }
+          }
+        }
       })
       .catch(() => {});
 
@@ -586,7 +1046,7 @@ export const MusicPlayerProvider: React.FC<{
           if (msg.type === "music_request" && msg.payload) {
             // Abaikan echo internal yang dikirim desktop untuk update overlay OBS
             if (msg.payload.nowPlaying || msg.payload.clear) return;
-            if (!enabledRef.current) return;
+            if (!enabledRef.current || lyricSourceRef.current !== "music_request") return;
 
             const p = msg.payload;
             enqueueOrPlay({
@@ -640,6 +1100,13 @@ export const MusicPlayerProvider: React.FC<{
         playbackPositionMs,
         lyricOffsetMs,
         setLyricOffsetMs,
+        lyricSource,
+        setLyricSource,
+        globalTrack,
+        globalIsPlaying,
+        globalLyricLines,
+        globalLyricSynced,
+        globalPlaybackPositionMs,
         enqueueOrPlay,
         skipTrack,
         removeFromQueue,

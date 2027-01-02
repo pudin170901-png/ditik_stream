@@ -35,6 +35,297 @@ export const OverlayPreviewCanvas: React.FC<OverlayPreviewCanvasProps> = ({
         const comment = String(
           sampleData.comment || "Halo kak! Keren banget overlay DiTik-nya 🔥✨"
         );
+        if (templateId === "template-8") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div
+                className="animate-pop"
+                style={{ width: "304px", paddingTop: "8px", color: "#eef6ff" }}
+              >
+                <div
+                  style={{
+                    display: "inline-block",
+                    maxWidth: "calc(100% - 28px)",
+                    background: "#1e74bd",
+                    border: "1px solid #4f85ef",
+                    color: "#fff",
+                    padding: "2px 10px",
+                    borderRadius: "9999px",
+                    fontSize: "10.5px",
+                    fontWeight: 700,
+                    marginLeft: "14px",
+                    marginBottom: "-9px",
+                    position: "relative",
+                    zIndex: 2,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {user}
+                </div>
+                <div
+                  style={{
+                    background: "rgba(16, 28, 44, 0.84)",
+                    border: "1px solid rgba(79, 133, 239, 0.35)",
+                    borderRadius: "12px",
+                    padding: "15px 14px 10px 12px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                  }}
+                >
+                  <span
+                    className="av-base shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden"
+                    style={{
+                      width: "34px",
+                      height: "34px",
+                      background: "linear-gradient(135deg, #1e74bd, #4f85ef)",
+                      border: "1.5px solid rgba(255, 255, 255, 0.45)",
+                    }}
+                  >
+                    <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                      <rect width="64" height="64" fill="url(#preview-ft8-chat-ag)" />
+                      <defs>
+                        <linearGradient id="preview-ft8-chat-ag" x1="0" y1="0" x2="64" y2="64">
+                          <stop stopColor="#1e74bd" />
+                          <stop offset="1" stopColor="#4f85ef" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M16 58c2-11 8-16 16-16s14 5 16 16H16z" fill="#eef6ff" />
+                      <circle cx="32" cy="25" r="9.5" fill="#eef6ff" />
+                    </svg>
+                  </span>
+                  <div
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      fontSize: "12px",
+                      opacity: 0.92,
+                      lineHeight: 1.4,
+                      whiteSpace: "normal",
+                      overflowWrap: "anywhere",
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    {comment}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        if (templateId === "template-7") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div
+                className="animate-pop"
+                style={{
+                  width: "302px",
+                  padding: "10px 13px",
+                  background:
+                    "linear-gradient(180deg, rgba(30, 116, 189, 0.26), rgba(14, 22, 36, 0.55))",
+                  borderTop: "2px solid #4f85ef",
+                  color: "#eef6ff",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "11px",
+                }}
+              >
+                <span
+                  className="av-base shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden"
+                  style={{
+                    width: "34px",
+                    height: "34px",
+                    background: "linear-gradient(135deg, #1e74bd, #4f85ef)",
+                    border: "1.5px solid rgba(255, 255, 255, 0.45)",
+                  }}
+                >
+                  <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                    <rect width="64" height="64" fill="url(#preview-tr7-chat-ag)" />
+                    <defs>
+                      <linearGradient id="preview-tr7-chat-ag" x1="0" y1="0" x2="64" y2="64">
+                        <stop stopColor="#1e74bd" />
+                        <stop offset="1" stopColor="#4f85ef" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M16 58c2-11 8-16 16-16s14 5 16 16H16z" fill="#eef6ff" />
+                    <circle cx="32" cy="25" r="9.5" fill="#eef6ff" />
+                  </svg>
+                </span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontSize: "11px",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.08em",
+                      color: "#9fc2ff",
+                      fontWeight: 700,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {user}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "12px",
+                      opacity: 0.92,
+                      marginTop: "2px",
+                      lineHeight: 1.4,
+                      whiteSpace: "normal",
+                      overflowWrap: "anywhere",
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    {comment}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        if (templateId === "template-6") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div
+                className="animate-pop"
+                style={{
+                  width: "312px",
+                  padding: "9px 14px",
+                  background: "linear-gradient(90deg, #222321ec 0%, #222321b0 72%, transparent 100%)",
+                  borderRadius: "8px 0 0 8px",
+                  color: "#ece7cf",
+                  display: "flex",
+                  gap: "10px",
+                  alignItems: "center",
+                }}
+              >
+                <span
+                  className="av-orb shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden"
+                  style={{
+                    width: "32px",
+                    height: "32px",
+                    background: "#ece7cf",
+                    border: "1.5px solid #ece7cf",
+                  }}
+                >
+                  <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                    <circle cx="32" cy="32" r="32" fill="#ece7cf" />
+                    <path d="M16 57c2-10 8-15 16-15s14 5 16 15H16z" fill="#222321" />
+                    <circle cx="32" cy="25" r="9" fill="#222321" />
+                    <path
+                      d="M23 24c2-6 16-6 18 0"
+                      stroke="#ece7cf"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontSize: "12px",
+                      fontWeight: 700,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {user}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "12px",
+                      opacity: 0.86,
+                      marginTop: "1px",
+                      lineHeight: 1.4,
+                      whiteSpace: "normal",
+                      overflowWrap: "anywhere",
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    {comment}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        if (templateId === "template-5") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div className="animate-pop" style={{ width: "300px", color: "#d2e6e3" }}>
+                <div
+                  style={{
+                    display: "inline-block",
+                    maxWidth: "100%",
+                    background: "#1e292ef2",
+                    border: "1px solid #d2e6e345",
+                    borderBottom: "none",
+                    padding: "2px 10px",
+                    borderRadius: "6px 6px 0 0",
+                    fontSize: "10.5px",
+                    fontWeight: 700,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {user}
+                </div>
+                <div
+                  style={{
+                    background: "#1e292ee6",
+                    border: "1px solid #d2e6e345",
+                    borderRadius: "0 10px 10px 10px",
+                    padding: "9px 12px",
+                    display: "flex",
+                    gap: "9px",
+                    alignItems: "center",
+                  }}
+                >
+                  <span
+                    className="av-orb shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden"
+                    style={{
+                      width: "32px",
+                      height: "32px",
+                      background: "#d2e6e3",
+                      border: "1.5px solid #d2e6e3",
+                    }}
+                  >
+                    <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                      <circle cx="32" cy="32" r="32" fill="#d2e6e3" />
+                      <path d="M16 57c2-10 8-15 16-15s14 5 16 15H16z" fill="#1e292e" />
+                      <circle cx="32" cy="25" r="9" fill="#1e292e" />
+                      <path
+                        d="M23 24c2-6 16-6 18 0"
+                        stroke="#d2e6e3"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                  <div
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      fontSize: "12px",
+                      opacity: 0.88,
+                      lineHeight: 1.4,
+                      whiteSpace: "normal",
+                      overflowWrap: "anywhere",
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    {comment}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
         if (templateId === "template-4") {
           const words = comment.trim().split(/\s+/);
           const commentLines: string[] = [];
@@ -152,7 +443,226 @@ export const OverlayPreviewCanvas: React.FC<OverlayPreviewCanvasProps> = ({
       }
 
       case "join": {
-        if (templateId === "template-3") {
+        if (templateId === "template-8") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div style={{ transform: "scale(1.35)", transformOrigin: "center" }}>
+                <div
+                  className="animate-pop"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "7px",
+                    maxWidth: "260px",
+                    padding: "4px 14px 4px 8px",
+                    background: "rgba(30, 116, 189, 0.34)",
+                    clipPath: "polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%)",
+                    color: "#fff",
+                    fontSize: "11px",
+                  }}
+                >
+                  <span
+                    className="av-base shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden"
+                    style={{
+                      width: "20px",
+                      height: "20px",
+                      background: "linear-gradient(135deg, #1e74bd, #4f85ef)",
+                      border: "1.5px solid rgba(255, 255, 255, 0.45)",
+                    }}
+                  >
+                    <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                      <rect width="64" height="64" fill="url(#preview-ft8-join-ag)" />
+                      <defs>
+                        <linearGradient id="preview-ft8-join-ag" x1="0" y1="0" x2="64" y2="64">
+                          <stop stopColor="#1e74bd" />
+                          <stop offset="1" stopColor="#4f85ef" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M16 58c2-11 8-16 16-16s14 5 16 16H16z" fill="#eef6ff" />
+                      <circle cx="32" cy="25" r="9.5" fill="#eef6ff" />
+                    </svg>
+                  </span>
+                  <span
+                    style={{
+                      minWidth: 0,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {user}
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        if (templateId === "template-7") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div style={{ transform: "scale(1.35)", transformOrigin: "center" }}>
+                <div
+                  className="animate-pop"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    color: "#eef6ff",
+                  }}
+                >
+                  <span
+                    style={{
+                      position: "relative",
+                      zIndex: 2,
+                      padding: "2px",
+                      borderRadius: "9999px",
+                      background: "#0f1724",
+                      border: "1px solid #4f85ef",
+                      display: "inline-flex",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <span
+                      className="av-base inline-flex items-center justify-center rounded-full overflow-hidden"
+                      style={{
+                        width: "20px",
+                        height: "20px",
+                        background: "linear-gradient(135deg, #1e74bd, #4f85ef)",
+                        border: "1.5px solid rgba(255, 255, 255, 0.45)",
+                      }}
+                    >
+                      <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                        <rect width="64" height="64" fill="url(#preview-tr7-join-ag)" />
+                        <defs>
+                          <linearGradient id="preview-tr7-join-ag" x1="0" y1="0" x2="64" y2="64">
+                            <stop stopColor="#1e74bd" />
+                            <stop offset="1" stopColor="#4f85ef" />
+                          </linearGradient>
+                        </defs>
+                        <path d="M16 58c2-11 8-16 16-16s14 5 16 16H16z" fill="#eef6ff" />
+                        <circle cx="32" cy="25" r="9.5" fill="#eef6ff" />
+                      </svg>
+                    </span>
+                  </span>
+                  <span
+                    style={{
+                      marginLeft: "-7px",
+                      maxWidth: "220px",
+                      padding: "3px 11px 3px 12px",
+                      background: "rgba(30, 116, 189, 0.3)",
+                      borderRadius: "0 9999px 9999px 0",
+                      fontSize: "11px",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {user}
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        if (templateId === "template-6") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div style={{ transform: "scale(1.35)", transformOrigin: "center" }}>
+                <div
+                  className="animate-pop"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    maxWidth: "260px",
+                    padding: "4px 9px",
+                    background: "#222321dc",
+                    borderTop: "1px solid #ece7cf65",
+                    borderRight: "1px solid #ece7cf65",
+                    color: "#ece7cf",
+                    fontSize: "11px",
+                  }}
+                >
+                  <span
+                    className="av-orb shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden"
+                    style={{
+                      width: "20px",
+                      height: "20px",
+                      background: "#ece7cf",
+                      border: "1.5px solid #ece7cf",
+                    }}
+                  >
+                    <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                      <circle cx="32" cy="32" r="32" fill="#ece7cf" />
+                      <path d="M19 56c2-9 6-14 13-14s11 5 13 14H19z" fill="#222321" />
+                      <circle cx="32" cy="25" r="9.5" fill="#222321" />
+                    </svg>
+                  </span>
+                  <span
+                    style={{
+                      minWidth: 0,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {user}
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        if (templateId === "template-5") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div style={{ transform: "scale(1.35)", transformOrigin: "center" }}>
+                <div
+                  className="animate-pop"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "7px",
+                    maxWidth: "260px",
+                    padding: "3px 9px",
+                    background: "#1e292ecc",
+                    border: "1px solid #d2e6e335",
+                    borderRadius: "8px 2px 8px 2px",
+                    color: "#d2e6e3",
+                    fontSize: "11px",
+                  }}
+                >
+                  <span
+                    className="av-orb shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden"
+                    style={{
+                      width: "20px",
+                      height: "20px",
+                      background: "#d2e6e3",
+                      border: "1.5px solid #d2e6e3",
+                    }}
+                  >
+                    <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                      <circle cx="32" cy="32" r="32" fill="#d2e6e3" />
+                      <path d="M19 56c2-9 6-14 13-14s11 5 13 14H19z" fill="#1e292e" />
+                      <circle cx="32" cy="25" r="9.5" fill="#1e292e" />
+                    </svg>
+                  </span>
+                  <strong
+                    style={{
+                      minWidth: 0,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {user}
+                  </strong>
+                  <span style={{ opacity: 0.6, fontSize: "9.5px", flexShrink: 0 }}>+1</span>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        if (templateId === "template-4") {
           return (
             <div key={triggerKey} className="flex items-center justify-center w-full">
               <svg width="0" height="0" className="absolute">
@@ -250,6 +760,536 @@ export const OverlayPreviewCanvas: React.FC<OverlayPreviewCanvasProps> = ({
         const giftName = String(sampleData.giftName || "Galaxy");
         const repeat = Number(sampleData.repeatCount || 3);
         const diamonds = Number(sampleData.diamonds || 3000);
+        if (templateId === "template-8") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div style={{ transform: "scale(1.25)", transformOrigin: "center" }}>
+                <div
+                  className="animate-pop relative inline-block"
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    padding: "8px 10px",
+                    filter: "drop-shadow(0 6px 16px rgba(30, 116, 189, 0.42))",
+                  }}
+                >
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: "-6px",
+                      right: "6px",
+                      fontSize: "10px",
+                      color: "#4f85ef",
+                      pointerEvents: "none",
+                    }}
+                  >
+                    ✦
+                  </span>
+                  <span
+                    style={{
+                      position: "absolute",
+                      bottom: 0,
+                      left: "4px",
+                      width: "4px",
+                      height: "4px",
+                      borderRadius: "9999px",
+                      background: "#1e74bd",
+                      pointerEvents: "none",
+                    }}
+                  />
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "4px",
+                      textAlign: "center",
+                    }}
+                  >
+                    <span
+                      className="av-base shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden"
+                      style={{
+                        width: "42px",
+                        height: "42px",
+                        background: "linear-gradient(135deg, #1e74bd, #4f85ef)",
+                        border: "1.5px solid rgba(255, 255, 255, 0.45)",
+                      }}
+                    >
+                      <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                        <rect width="64" height="64" fill="url(#preview-ft8-gift-ag)" />
+                        <defs>
+                          <linearGradient id="preview-ft8-gift-ag" x1="0" y1="0" x2="64" y2="64">
+                            <stop stopColor="#1e74bd" />
+                            <stop offset="1" stopColor="#4f85ef" />
+                          </linearGradient>
+                        </defs>
+                        <path d="M16 58c2-11 8-16 16-16s14 5 16 16H16z" fill="#eef6ff" />
+                        <circle cx="32" cy="25" r="9.5" fill="#eef6ff" />
+                      </svg>
+                    </span>
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "flex-end",
+                        gap: "3px",
+                        height: "14px",
+                        margin: "2px 0",
+                      }}
+                    >
+                      <span
+                        className="animate-pulse"
+                        style={{ width: "2.5px", height: "11px", background: "#1e74bd", borderRadius: "2px" }}
+                      />
+                      <span
+                        className="animate-pulse"
+                        style={{ width: "2.5px", height: "14px", background: "#4f85ef", borderRadius: "2px" }}
+                      />
+                      <span
+                        className="animate-pulse"
+                        style={{ width: "2.5px", height: "9px", background: "#1e74bd", borderRadius: "2px" }}
+                      />
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "13px",
+                        fontWeight: 800,
+                        color: "#fff",
+                        textShadow:
+                          "0 2px 10px rgba(10, 25, 48, 0.9), 0 0 3px rgba(30, 116, 189, 0.8)",
+                      }}
+                    >
+                      {user} • x{repeat}
+                    </div>
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "4px",
+                        fontSize: "11px",
+                        color: "#b9d4ff",
+                        textShadow:
+                          "0 2px 10px rgba(10, 25, 48, 0.9), 0 0 3px rgba(30, 116, 189, 0.8)",
+                      }}
+                    >
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#4f85ef"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="3" y="8" width="18" height="4" rx="1" />
+                        <path d="M12 8v13" />
+                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+                        <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" />
+                      </svg>
+                      <span>{giftName}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        if (templateId === "template-7") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div style={{ transform: "scale(1.2)", transformOrigin: "center" }}>
+                <div
+                  className="animate-pop relative inline-block"
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    padding: "8px 10px",
+                    filter: "drop-shadow(0 6px 16px rgba(30, 116, 189, 0.42))",
+                  }}
+                >
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: "-6px",
+                      right: "6px",
+                      fontSize: "10px",
+                      color: "#4f85ef",
+                      pointerEvents: "none",
+                    }}
+                  >
+                    ✦
+                  </span>
+                  <span
+                    style={{
+                      position: "absolute",
+                      bottom: 0,
+                      left: "4px",
+                      width: "4px",
+                      height: "4px",
+                      borderRadius: "9999px",
+                      background: "#1e74bd",
+                      pointerEvents: "none",
+                    }}
+                  />
+                  <div style={{ display: "flex", alignItems: "center", gap: "11px" }}>
+                    <span
+                      className="av-base shrink-0 inline-flex items-center justify-center overflow-hidden"
+                      style={{
+                        width: "42px",
+                        height: "42px",
+                        clipPath: "polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)",
+                        background: "linear-gradient(135deg, #1e74bd, #4f85ef)",
+                        border: "1.5px solid rgba(255, 255, 255, 0.45)",
+                      }}
+                    >
+                      <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                        <rect width="64" height="64" fill="url(#preview-tr7-gift-ag)" />
+                        <defs>
+                          <linearGradient id="preview-tr7-gift-ag" x1="0" y1="0" x2="64" y2="64">
+                            <stop stopColor="#1e74bd" />
+                            <stop offset="1" stopColor="#4f85ef" />
+                          </linearGradient>
+                        </defs>
+                        <path d="M16 58c2-11 8-16 16-16s14 5 16 16H16z" fill="#eef6ff" />
+                        <circle cx="32" cy="25" r="9.5" fill="#eef6ff" />
+                      </svg>
+                    </span>
+                    <div>
+                      <div
+                        style={{
+                          fontSize: "10px",
+                          letterSpacing: "0.14em",
+                          textTransform: "uppercase",
+                          color: "#9fc2ff",
+                          textShadow:
+                            "0 2px 10px rgba(10, 25, 48, 0.9), 0 0 3px rgba(30, 116, 189, 0.8)",
+                        }}
+                      >
+                        Gift Masuk
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "14px",
+                          fontWeight: 800,
+                          color: "#fff",
+                          textShadow:
+                            "0 2px 10px rgba(10, 25, 48, 0.9), 0 0 3px rgba(30, 116, 189, 0.8)",
+                        }}
+                      >
+                        {user}
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "5px",
+                          fontSize: "12px",
+                          color: "#d6e8ff",
+                          textShadow:
+                            "0 2px 10px rgba(10, 25, 48, 0.9), 0 0 3px rgba(30, 116, 189, 0.8)",
+                        }}
+                      >
+                        <svg
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#4f85ef"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <rect x="3" y="8" width="18" height="4" rx="1" />
+                          <path d="M12 8v13" />
+                          <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+                          <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" />
+                        </svg>
+                        <span>
+                          {giftName} <strong>x{repeat}</strong>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        if (templateId === "template-6") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div style={{ transform: "scale(1.25)", transformOrigin: "center" }}>
+                <div
+                  className="animate-pop relative inline-block"
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    color: "#ece7cf",
+                    filter: "drop-shadow(0 6px 14px rgba(34, 35, 33, 0.55))",
+                  }}
+                >
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: "-6px",
+                      right: "8px",
+                      fontSize: "10px",
+                      color: "#ece7cf",
+                      pointerEvents: "none",
+                    }}
+                  >
+                    ✦
+                  </span>
+                  <span
+                    style={{
+                      position: "absolute",
+                      bottom: 0,
+                      left: "4px",
+                      width: "4px",
+                      height: "4px",
+                      borderRadius: "9999px",
+                      background: "#ece7cf",
+                      pointerEvents: "none",
+                    }}
+                  />
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "4px",
+                      textAlign: "center",
+                    }}
+                  >
+                    <span
+                      className="av-orb shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden"
+                      style={{
+                        width: "42px",
+                        height: "42px",
+                        background: "#ece7cf",
+                        border: "1.5px solid #ece7cf",
+                      }}
+                    >
+                      <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                        <circle cx="32" cy="32" r="32" fill="#ece7cf" />
+                        <path d="M16 57c2-10 8-15 16-15s14 5 16 15H16z" fill="#222321" />
+                        <circle cx="32" cy="25" r="9" fill="#222321" />
+                        <path
+                          d="M23 24c2-6 16-6 18 0"
+                          stroke="#ece7cf"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "flex-end",
+                        gap: "3px",
+                        height: "14px",
+                        margin: "2px 0",
+                      }}
+                    >
+                      <span
+                        className="animate-pulse"
+                        style={{ width: "2.5px", height: "10px", background: "#ece7cf", borderRadius: "2px" }}
+                      />
+                      <span
+                        className="animate-pulse"
+                        style={{ width: "2.5px", height: "14px", background: "#ece7cf", borderRadius: "2px" }}
+                      />
+                      <span
+                        className="animate-pulse"
+                        style={{ width: "2.5px", height: "9px", background: "#ece7cf", borderRadius: "2px" }}
+                      />
+                      <span
+                        className="animate-pulse"
+                        style={{ width: "2.5px", height: "13px", background: "#ece7cf", borderRadius: "2px" }}
+                      />
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "13px",
+                        fontWeight: 800,
+                        textShadow: "0 2px 10px #222321, 0 0 2px #222321",
+                      }}
+                    >
+                      {user} • x{repeat}
+                    </div>
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "4px",
+                        fontSize: "11px",
+                        opacity: 0.88,
+                        textShadow: "0 2px 10px #222321, 0 0 2px #222321",
+                      }}
+                    >
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#ece7cf"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="3" y="8" width="18" height="4" rx="1" />
+                        <path d="M12 8v13" />
+                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+                        <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" />
+                      </svg>
+                      <span>{giftName}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        if (templateId === "template-5") {
+          return (
+            <div key={triggerKey} className="flex items-center justify-center w-full">
+              <div style={{ transform: "scale(1.25)", transformOrigin: "center" }}>
+                <div
+                  className="animate-pop relative inline-block"
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    color: "#d2e6e3",
+                    filter: "drop-shadow(0 6px 14px rgba(30, 41, 46, 0.55))",
+                  }}
+                >
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: "-6px",
+                      right: "8px",
+                      fontSize: "10px",
+                      color: "#d2e6e3",
+                      pointerEvents: "none",
+                    }}
+                  >
+                    ✦
+                  </span>
+                  <span
+                    style={{
+                      position: "absolute",
+                      bottom: 0,
+                      left: "4px",
+                      width: "4px",
+                      height: "4px",
+                      borderRadius: "9999px",
+                      background: "#d2e6e3",
+                      pointerEvents: "none",
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: "relative",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      textAlign: "center",
+                      padding: "6px 14px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        position: "absolute",
+                        top: "-10px",
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        fontSize: "52px",
+                        fontWeight: 900,
+                        lineHeight: 1,
+                        opacity: 0.16,
+                        letterSpacing: "-0.04em",
+                        color: "#d2e6e3",
+                        whiteSpace: "nowrap",
+                        pointerEvents: "none",
+                      }}
+                    >
+                      x{repeat}
+                    </span>
+                    <div
+                      style={{
+                        position: "relative",
+                        zIndex: 2,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                      }}
+                    >
+                      <span
+                        className="av-orb shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden"
+                        style={{
+                          width: "42px",
+                          height: "42px",
+                          background: "#d2e6e3",
+                          border: "1.5px solid #d2e6e3",
+                        }}
+                      >
+                        <svg viewBox="0 0 64 64" style={{ width: "100%", height: "100%" }} fill="none">
+                          <circle cx="32" cy="32" r="32" fill="#d2e6e3" />
+                          <path d="M16 57c2-10 8-15 16-15s14 5 16 15H16z" fill="#1e292e" />
+                          <circle cx="32" cy="25" r="9" fill="#1e292e" />
+                          <path
+                            d="M23 24c2-6 16-6 18 0"
+                            stroke="#d2e6e3"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      </span>
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#d2e6e3"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="3" y="8" width="18" height="4" rx="1" />
+                        <path d="M12 8v13" />
+                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+                        <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" />
+                      </svg>
+                    </div>
+                    <div
+                      style={{
+                        position: "relative",
+                        zIndex: 2,
+                        fontSize: "13.5px",
+                        fontWeight: 800,
+                        marginTop: "4px",
+                        textShadow: "0 2px 10px #1e292e, 0 0 2px #1e292e",
+                      }}
+                    >
+                      {user}
+                    </div>
+                    <div
+                      style={{
+                        position: "relative",
+                        zIndex: 2,
+                        fontSize: "11px",
+                        opacity: 0.9,
+                        textShadow: "0 2px 10px #1e292e, 0 0 2px #1e292e",
+                      }}
+                    >
+                      kirim {giftName} <strong>x{repeat}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
         if (templateId === "template-2") {
           return (
             <div

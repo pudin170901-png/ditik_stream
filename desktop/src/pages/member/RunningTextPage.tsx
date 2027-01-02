@@ -48,7 +48,7 @@ export const RunningTextPage: React.FC<RunningTextPageProps> = ({ user, onToast 
   }, []);
 
   useEffect(() => {
-    if (templateId !== "template-2") return;
+    if (templateId !== "template-2" && templateId !== "template-5" && templateId !== "template-7") return;
     setFadeIdx(0);
     const id = setInterval(() => {
       setFadeIdx((prev) => (prev + 1) % fadeItems.length);
@@ -233,11 +233,13 @@ export const RunningTextPage: React.FC<RunningTextPageProps> = ({ user, onToast 
               />
             </div>
 
-            {templateId === "template-1" ? (
+            {templateId === "template-1" || templateId === "template-6" ? (
               <div>
                 <label className="flex justify-between text-xs font-semibold text-slate-300 mb-1">
                   <span>Kecepatan Jalan (detik/putaran)</span>
-                  <span className="text-cyan-300">{speed}s</span>
+                  <span className={templateId === "template-6" ? "text-rose-300" : "text-cyan-300"}>
+                    {speed}s
+                  </span>
                 </label>
                 <input
                   type="range"
@@ -245,7 +247,7 @@ export const RunningTextPage: React.FC<RunningTextPageProps> = ({ user, onToast 
                   max={35}
                   value={speed}
                   onChange={(e) => setSpeed(Number(e.target.value))}
-                  className="w-full accent-cyan-400"
+                  className={templateId === "template-6" ? "w-full accent-rose-400" : "w-full accent-cyan-400"}
                 />
               </div>
             ) : (
@@ -256,7 +258,11 @@ export const RunningTextPage: React.FC<RunningTextPageProps> = ({ user, onToast 
                       ? "Durasi Pergantian 3D Reveal"
                       : templateId === "template-4"
                         ? "Durasi Pergantian 3D Flip"
-                        : "Durasi Pergantian Fade"}
+                        : templateId === "template-5"
+                          ? "Durasi Pergantian 3D Flip Headline"
+                          : templateId === "template-7"
+                            ? "Durasi Pergantian Kinetic Stack"
+                            : "Durasi Pergantian Fade"}
                   </span>
                   <span
                     className={
@@ -264,7 +270,11 @@ export const RunningTextPage: React.FC<RunningTextPageProps> = ({ user, onToast 
                         ? "text-amber-300"
                         : templateId === "template-4"
                           ? "text-lime-300"
-                          : "text-purple-300"
+                          : templateId === "template-5"
+                            ? "text-red-400"
+                            : templateId === "template-7"
+                              ? "text-orange-400"
+                              : "text-purple-300"
                     }
                   >
                     {(intervalMs / 1000).toFixed(1)}s
@@ -282,7 +292,11 @@ export const RunningTextPage: React.FC<RunningTextPageProps> = ({ user, onToast 
                       ? "w-full accent-amber-400"
                       : templateId === "template-4"
                         ? "w-full accent-lime-400"
-                        : "w-full accent-purple-400"
+                        : templateId === "template-5"
+                          ? "w-full accent-red-500"
+                          : templateId === "template-7"
+                            ? "w-full accent-orange-500"
+                            : "w-full accent-purple-400"
                   }
                 />
               </div>
@@ -332,7 +346,11 @@ export const RunningTextPage: React.FC<RunningTextPageProps> = ({ user, onToast 
                 Live Preview Running Text ({templateId})
               </span>
               <span className="text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">
-                {templateId === "template-1" ? "Marquee" : `${fadeItems.length} Item Koma`}
+                {templateId === "template-1"
+                  ? "Marquee"
+                  : templateId === "template-6"
+                    ? "Wave Marquee"
+                    : `${fadeItems.length} Item Koma`}
               </span>
             </div>
 
@@ -540,6 +558,264 @@ export const RunningTextPage: React.FC<RunningTextPageProps> = ({ user, onToast 
                       );
                     })}
                   </div>
+                </div>
+              ) : templateId === "template-5" ? (
+                <div className="w-full h-full flex items-center justify-center overflow-hidden">
+                  <style>{`
+                    .rt-preview-headline-wrap {
+                      --rt-scale: 0.82;
+                      width: 100%;
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      text-align: center;
+                      padding: 8px 12px;
+                      background: transparent;
+                      perspective: 900px;
+                      font-family: 'Montserrat', 'Inter', sans-serif;
+                    }
+                    .rt-preview-headline-title {
+                      font-size: calc(34px * var(--rt-scale));
+                      font-weight: 900;
+                      text-transform: uppercase;
+                      letter-spacing: 0.05em;
+                      color: #ffffff;
+                      line-height: 1.12;
+                      max-width: 100%;
+                      transform-origin: center center -24px;
+                      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.78), 0 1px 3px rgba(0, 0, 0, 0.9);
+                      animation: rtPreviewFlipHeadlineIn 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+                    }
+                    @keyframes rtPreviewFlipHeadlineIn {
+                      0% {
+                        opacity: 0;
+                        transform: rotateX(-85deg) translateY(14px);
+                        filter: blur(5px);
+                      }
+                      100% {
+                        opacity: 1;
+                        transform: rotateX(0deg) translateY(0);
+                        filter: blur(0);
+                      }
+                    }
+                  `}</style>
+                  <div className="rt-preview-headline-wrap">
+                    <div
+                      key={`${fadeIdx}-${fadeItems[fadeIdx % fadeItems.length]}`}
+                      className="rt-preview-headline-title"
+                    >
+                      {fadeItems[fadeIdx % fadeItems.length]}
+                    </div>
+                    <div
+                      style={{
+                        marginTop: "6px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "10px",
+                        maxWidth: "100%",
+                        fontSize: "calc(11.5px * var(--rt-scale))",
+                        letterSpacing: "0.24em",
+                        textTransform: "uppercase",
+                        color: "#ef4444",
+                        fontWeight: 700,
+                        textShadow: "0 2px 10px rgba(0, 0, 0, 0.85)",
+                      }}
+                    >
+                      <span>NEXT</span>
+                      <span
+                        style={{
+                          width: "20px",
+                          height: "1.5px",
+                          background: "#ef4444",
+                          flexShrink: 0,
+                        }}
+                      />
+                      <span
+                        style={{
+                          color: "#cbd5e1",
+                          fontWeight: 500,
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
+                        {fadeItems[(fadeIdx + 1) % fadeItems.length]}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ) : templateId === "template-6" ? (
+                <div className="w-full overflow-hidden py-4 bg-transparent">
+                  <style>{`
+                    .rt-preview-wave-track {
+                      --rt-scale: 0.78;
+                      display: flex;
+                      width: max-content;
+                      animation: marqueeRun ${speed}s linear infinite;
+                      font-family: 'Montserrat', 'Inter', sans-serif;
+                    }
+                    .rt-preview-wave-group {
+                      display: flex;
+                      align-items: center;
+                      flex-shrink: 0;
+                    }
+                    .rt-preview-wave-item {
+                      display: inline-flex;
+                      align-items: baseline;
+                      gap: 7px;
+                      font-size: calc(27px * var(--rt-scale));
+                      text-transform: uppercase;
+                      white-space: nowrap;
+                      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.8), 0 1px 3px rgba(0, 0, 0, 0.92);
+                      animation: rtPreviewWaveBounce 2.2s ease-in-out infinite;
+                    }
+                    @keyframes rtPreviewWaveBounce {
+                      0%, 100% { transform: translateY(0); }
+                      50% { transform: translateY(-9px); }
+                    }
+                  `}</style>
+                  <div className="rt-preview-wave-track">
+                    {[0, 1].map((dupIdx) => (
+                      <div key={dupIdx} className="rt-preview-wave-group">
+                        {fadeItems.map((line, idx) => {
+                          const words = line.split(/\s+/).filter(Boolean);
+                          const splitIdx = Math.ceil(words.length / 2);
+                          const firstPart =
+                            words.length > 1 ? words.slice(0, splitIdx).join(" ") : "";
+                          const secondPart =
+                            words.length > 1 ? words.slice(splitIdx).join(" ") : line;
+                          return (
+                            <React.Fragment key={`${dupIdx}-${idx}-${line}`}>
+                              <span
+                                className="rt-preview-wave-item"
+                                style={{ animationDelay: `${(idx * 0.35).toFixed(2)}s` }}
+                              >
+                                {firstPart && (
+                                  <span
+                                    style={{
+                                      fontWeight: 300,
+                                      letterSpacing: "0.12em",
+                                      color: "#ffffff",
+                                    }}
+                                  >
+                                    {firstPart}
+                                  </span>
+                                )}
+                                <span
+                                  style={{
+                                    fontWeight: 900,
+                                    letterSpacing: "0.03em",
+                                    color: "#fb7185",
+                                  }}
+                                >
+                                  {secondPart}
+                                </span>
+                              </span>
+                              <span
+                                style={{
+                                  display: "inline-block",
+                                  width: "7px",
+                                  height: "7px",
+                                  borderRadius: "9999px",
+                                  background: "#fb7185",
+                                  margin: "0 28px",
+                                  opacity: 0.85,
+                                  flexShrink: 0,
+                                  boxShadow: "0 0 10px rgba(251, 113, 133, 0.6)",
+                                }}
+                              />
+                            </React.Fragment>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : templateId === "template-7" ? (
+                <div className="w-full h-full flex items-center justify-center overflow-hidden">
+                  <style>{`
+                    .rt-preview-kinetic-wrap {
+                      --rt-scale: 0.78;
+                      width: 100%;
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      text-align: center;
+                      padding: 8px 12px;
+                      background: transparent;
+                      font-family: 'Montserrat', 'Inter', sans-serif;
+                    }
+                    .rt-preview-kinetic-in {
+                      animation: rtPreviewKineticIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+                    }
+                    .rt-preview-kinetic-bar {
+                      margin-top: 8px;
+                      width: 120px;
+                      height: 2px;
+                      background: linear-gradient(90deg, transparent, #f58220, transparent);
+                      transform-origin: center;
+                      animation: rtPreviewLineGrow 0.6s ease both;
+                    }
+                    @keyframes rtPreviewKineticIn {
+                      0% {
+                        opacity: 0;
+                        transform: translateY(18px) skewX(-6deg) scale(0.95);
+                        filter: blur(4px);
+                      }
+                      100% {
+                        opacity: 1;
+                        transform: translateY(0) skewX(0deg) scale(1);
+                        filter: blur(0);
+                      }
+                    }
+                    @keyframes rtPreviewLineGrow {
+                      0% { opacity: 0; transform: scaleX(0); }
+                      100% { opacity: 1; transform: scaleX(1); }
+                    }
+                  `}</style>
+                  {(() => {
+                    const currentIdx = fadeIdx % fadeItems.length;
+                    const currentLine = fadeItems[currentIdx];
+                    const words = currentLine.split(/\s+/).filter(Boolean);
+                    const splitIdx = Math.ceil(words.length / 2);
+                    const firstPart =
+                      words.length > 1 ? words.slice(0, splitIdx).join(" ") : "";
+                    const secondPart =
+                      words.length > 1 ? words.slice(splitIdx).join(" ") : currentLine;
+                    return (
+                      <div key={`${currentIdx}-${currentLine}`} className="rt-preview-kinetic-wrap">
+                        <div
+                          className="rt-preview-kinetic-in"
+                          style={{
+                            fontSize: "calc(38px * var(--rt-scale))",
+                            fontWeight: 900,
+                            textTransform: "uppercase",
+                            lineHeight: 1.05,
+                            letterSpacing: "0.03em",
+                            textShadow: "0 3px 16px rgba(0, 0, 0, 0.78), 0 1px 3px rgba(0, 0, 0, 0.9)",
+                          }}
+                        >
+                          {firstPart && (
+                            <>
+                              <span
+                                style={{
+                                  color: "transparent",
+                                  WebkitTextStroke: "1.5px #ffffff",
+                                  paintOrder: "stroke fill",
+                                }}
+                              >
+                                {firstPart}
+                              </span>{" "}
+                            </>
+                          )}
+                          <span style={{ color: "#f58220", fontStyle: "italic" }}>
+                            {secondPart}
+                          </span>
+                        </div>
+                        <div className="rt-preview-kinetic-bar" />
+                      </div>
+                    );
+                  })()}
                 </div>
               ) : (
                 <div className="inline-flex items-center gap-3 px-7 py-4 rounded-2xl bg-slate-900/85 border border-purple-400/50 shadow-xl min-w-[320px] justify-center">

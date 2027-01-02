@@ -52,6 +52,34 @@ export const CORE_OVERLAYS: OverlayCategoryDefinition[] = [
         badge: "Pop-Up",
         accent: "#d1fe01",
       },
+      {
+        id: "template-5",
+        name: "Baltic Slate & Seafoam",
+        description: "Pop-up 1 chat terbaru dengan tab nama slate gelap di atas gelembung seafoam & avatar orb bulat lalu otomatis menghilang",
+        badge: "Pop-Up",
+        accent: "#d2e6e3",
+      },
+      {
+        id: "template-6",
+        name: "Matte Basalt & Soft Butter",
+        description: "Pop-up 1 chat terbaru dengan latar gradien basalt memudar & avatar orb soft butter lalu otomatis menghilang",
+        badge: "Pop-Up",
+        accent: "#ece7cf",
+      },
+      {
+        id: "template-7",
+        name: "Top-Rule & Ribbon Tail",
+        description: "Pop-up 1 chat terbaru dengan garis aksen biru di atas, gradasi kaca biru gelap & avatar bulat",
+        badge: "Pop-Up",
+        accent: "#4f85ef",
+      },
+      {
+        id: "template-8",
+        name: "Floating Tab & Bookmark",
+        description: "Pop-up 1 chat terbaru dengan tab nama pil biru mengambang di atas gelembung kaca biru gelap",
+        badge: "Pop-Up",
+        accent: "#1e74bd",
+      },
     ],
     samplePayload: {
       user: "Nadia Pratama",
@@ -78,11 +106,39 @@ export const CORE_OVERLAYS: OverlayCategoryDefinition[] = [
         accent: "#8b5cf6",
       },
       {
-        id: "template-3",
+        id: "template-4",
         name: "Cyber Shutter & Bar Slide",
         description: "Pop-up kartu notch bergaya cyber dengan avatar penuh, username vertikal #d1fe01, & animasi shutter + bar slide",
         badge: "Pop-Up",
         accent: "#d1fe01",
+      },
+      {
+        id: "template-5",
+        name: "Baltic Slate & Seafoam",
+        description: "Pop-up 1 penonton baru bergaya pil slate ramping sudut asimetris dengan avatar orb seafoam & label +1 lalu otomatis menghilang",
+        badge: "Pop-Up",
+        accent: "#d2e6e3",
+      },
+      {
+        id: "template-6",
+        name: "Matte Basalt & Soft Butter",
+        description: "Pop-up 1 penonton baru bergaya tag basalt sudut siku dengan garis atas-kanan soft butter & avatar orb bulat",
+        badge: "Pop-Up",
+        accent: "#ece7cf",
+      },
+      {
+        id: "template-7",
+        name: "Top-Rule & Ribbon Tail",
+        description: "Pop-up 1 penonton baru dengan cincin avatar biru & pita ekor kanan transparan",
+        badge: "Pop-Up",
+        accent: "#4f85ef",
+      },
+      {
+        id: "template-8",
+        name: "Floating Tab & Bookmark",
+        description: "Pop-up 1 penonton baru bergaya pita bookmark biru dengan potongan ekor V & avatar bulat",
+        badge: "Pop-Up",
+        accent: "#1e74bd",
       },
     ],
     samplePayload: {
@@ -107,6 +163,34 @@ export const CORE_OVERLAYS: OverlayCategoryDefinition[] = [
         description: "Efek gradien holografik cerah lengkap dengan total koin",
         badge: "Gift #2",
         accent: "#ec4899",
+      },
+      {
+        id: "template-5",
+        name: "Baltic Slate & Seafoam",
+        description: "Pop-up gift tanpa frame dengan watermark combo besar, avatar orb seafoam, ikon kado & efek kilau halus",
+        badge: "Pop-Up",
+        accent: "#d2e6e3",
+      },
+      {
+        id: "template-6",
+        name: "Matte Basalt & Soft Butter",
+        description: "Pop-up gift tanpa frame dengan avatar orb soft butter, equalizer bar bergelombang & ikon kado minimalis",
+        badge: "Pop-Up",
+        accent: "#ece7cf",
+      },
+      {
+        id: "template-7",
+        name: "Top-Rule & Ribbon Tail",
+        description: "Pop-up gift tanpa frame dengan avatar heksagonal gradien biru, efek glow & gerak melayang halus",
+        badge: "Pop-Up",
+        accent: "#4f85ef",
+      },
+      {
+        id: "template-8",
+        name: "Floating Tab & Bookmark",
+        description: "Pop-up gift tanpa frame dengan avatar bulat gradien biru, equalizer bar berdenyut & ikon kado",
+        badge: "Pop-Up",
+        accent: "#1e74bd",
       },
     ],
     samplePayload: {
@@ -277,6 +361,27 @@ export const RUNNING_TEXT_TEMPLATES: OverlayTemplateMeta[] = [
     badge: "3D Flip",
     accent: "#C6FF34",
   },
+  {
+    id: "template-5",
+    name: "3D Flip Headline",
+    description: "Headline putih 3D Flip tanpa frame & background dengan indikator garis merah NEXT kalimat berikutnya (pisah koma)",
+    badge: "3D Flip",
+    accent: "#ef4444",
+  },
+  {
+    id: "template-6",
+    name: "Wave Bounce Marquee",
+    description: "Teks berjalan bergelombang (wave bounce) tanpa frame & background dengan aksen putih tipis & rose bold (pisah koma)",
+    badge: "Marquee",
+    accent: "#fb7185",
+  },
+  {
+    id: "template-7",
+    name: "Kinetic Stack Cycle",
+    description: "Tumpukan teks kinetik transparan dengan outline putih, aksen italic oranye & garis tumbuh (pisah koma)",
+    badge: "Kinetic",
+    accent: "#f58220",
+  },
 ];
 
 export const MUSIC_REQUEST_TEMPLATES: OverlayTemplateMeta[] = [
@@ -293,6 +398,13 @@ export const MUSIC_REQUEST_TEMPLATES: OverlayTemplateMeta[] = [
     description: "Bar musik kapsul ramping elegan untuk sudut layar LIVE",
     badge: "Compact",
     accent: "#f43f5e",
+  },
+  {
+    id: "template-6",
+    name: "Frameless Cinema Title",
+    description: "Judul sinematik Matte Basalt & Soft Butter tanpa frame dengan equalizer minimalis & garis tipis",
+    badge: "Cinema",
+    accent: "#F3E5AB",
   },
 ];
 
@@ -317,6 +429,13 @@ export const MUSIC_LYRIC_TEMPLATES: OverlayTemplateMeta[] = [
     description: "Tipografi Swiss-Brutalist Electric Lime (#d1fe01) & Putih tanpa bingkai, kata vertikal, cincin outline & animasi staggered",
     badge: "Brutalist",
     accent: "#d1fe01",
+  },
+  {
+    id: "template-6",
+    name: "Frameless Word-Drift",
+    description: "Lirik kata demi kata Matte Basalt & Soft Butter (#F3E5AB) tanpa frame dengan animasi drift halus, garis tumbuh & preview baris berikutnya",
+    badge: "Word-Drift",
+    accent: "#F3E5AB",
   },
 ];
 
